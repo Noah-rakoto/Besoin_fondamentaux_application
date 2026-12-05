@@ -47,7 +47,7 @@
   - ⚠️ existe, mais redirige vers `/` au lieu de répondre 403
 - [x] Le rôle vient de la base / session, jamais du client
 - [x] Groupes de routes protégés dans `routes.php` (vides pour l'instant) : `AuthMiddleware` et `/dashboard` + `AdminMiddleware`
-- [ ] Jeton CSRF sur tous les formulaires `POST`
+- [x] Jeton CSRF sur tous les formulaires `POST`
 - [ ] Vérifier qu'aucune route n'est oubliée (API comprise)
 
 ### Navigation (besoin 3)
