@@ -88,5 +88,95 @@ class AdminController
 
         $this->app->redirect('/admin/categories/list');
     }
+    public function editCategories(string $id): void
+    {
+        try {
+            $category = (new Categories($this->db))->findById((int) $id);
+        } catch (PDOException $e) {
+            $this->app->redirect('/admin/categories/list');
+            return;
+        }
+
+        // Unknown id: 404
+        if ($category === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->app->render('admin/categories_edit', [
+            'user' => $_SESSION['user'],
+            'role' => $_SESSION['user']['role'],
+            'category' => $category,
+            'old' => $category,
+        ]);
+    }
+    public function updateCategories(string $id): void
+    {
+        $id = (int) $id;
+        $categoriesModel = new Categories($this->db);
+
+        try {
+            $category = $categoriesModel->findById($id);
+        } catch (PDOException $e) {
+            $this->app->redirect('/admin/categories/list');
+            return;
+        }
+
+        // Unknown id: 404
+        if ($category === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        // 1. Read the POST data
+        $name = trim($this->app->request()->data->name ?? '');
+        $description = trim($this->app->request()->data->description ?? '');
+        $old = ['name' => $name, 'description' => $description];
+
+        // 2. Validate
+        $errors = [];
+
+        try {
+            if ($name === '') {
+                $errors['name'] = 'Le nom est obligatoire.';
+            } elseif (mb_strlen($name) > 100) {
+                $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
+            } elseif ($categoriesModel->nameExists($name, $id)) {
+                $errors['name'] = 'Cette catégorie existe déjà.';
+            }
+
+            if (mb_strlen($description) > 255) {
+                $errors['description'] = 'La description ne doit pas dépasser 255 caractères.';
+            }
+
+            // 3. Errors: show the form again with what the admin typed
+            if ($errors !== []) {
+                $this->app->response()->status(422);
+                $this->app->render('admin/categories_edit', [
+                    'user' => $_SESSION['user'],
+                    'role' => $_SESSION['user']['role'],
+                    'category' => $category,
+                    'old' => $old,
+                    'errors' => $errors,
+                ]);
+                return;
+            }
+
+            // 4. Save (empty description is stored as NULL)
+            $categoriesModel->update($id, $name, $description === '' ? null : $description);
+        } catch (PDOException $e) {
+            $this->app->response()->status(500);
+            $this->app->render('admin/categories_edit', [
+                'user' => $_SESSION['user'],
+                'role' => $_SESSION['user']['role'],
+                'category' => $category,
+                'old' => $old,
+                'errors' => ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'],
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/admin/categories/list');
+    }
 
 }
