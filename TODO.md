@@ -51,11 +51,11 @@
 - [ ] Vérifier qu'aucune route n'est oubliée (API comprise)
 
 ### Navigation (besoin 3)
-- [ ] Menu différent selon le rôle (visiteur / user / admin)
-- [ ] Page d'accueil : redirige vers `/dashboard` si connecté, sinon `/login`
+- [x] Menu différent selon le rôle (visiteur / user / admin)
+- [x] Page d'accueil : redirige vers `/dashboard` si connecté, sinon `/login`
   - ⚠️ après connexion, un admin est envoyé vers `/dashboard` mais aucune route n'y répond encore (404)
-- [ ] Page 404
-- [ ] Fil d'Ariane sur les pages profondes
+- [x] Page 404
+- [x] Fil d'Ariane sur les pages profondes
 
 ### Profil et paramètres (besoin 9)
 - [ ] Modifier son nom
