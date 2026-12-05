@@ -77,6 +77,15 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
     ]);
 }
 
+// CSRF token: one per session, checked by CsrfMiddleware on every POST.
+// Views print it with partials/csrf.php.
+if (PHP_SAPI !== 'cli') {
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $app->view()->set('csrf_token', $_SESSION['csrf_token']);
+}
+
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
 // ---------------------------------------------------------------------------
