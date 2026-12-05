@@ -23,7 +23,11 @@ class AuthController
             $this->app->redirect('/');
             return;
         }
-        $this->app->render('login', ['error' => $this->app->request()->query['error'] ?? null]);
+        $this->app->render('login', [
+            'error'      => null,
+            'old'        => [],
+            'registered' => ($this->app->request()->query['registered'] ?? null) === '1',
+        ]);
     }
 
     public function login(): void
@@ -34,12 +38,20 @@ class AuthController
         try {
             $user = (new User($this->db))->authenticate($email, $password);
         } catch (PDOException $e) {
-            $this->app->redirect('/login?error=2');
+            $this->app->response()->status(500);
+            $this->app->render('login', [
+                'error' => 'Une erreur est survenue, réessaie plus tard.',
+                'old'   => ['email' => $email],
+            ]);
             return;
         }
 
         if ($user === null) {
-            $this->app->redirect('/login?error=1');
+            $this->app->response()->status(422);
+            $this->app->render('login', [
+                'error' => "L'e-mail ou le mot de passe est incorrect.",
+                'old'   => ['email' => $email],
+            ]);
             return;
         }
 

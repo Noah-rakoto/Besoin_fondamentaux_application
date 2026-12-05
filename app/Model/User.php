@@ -22,17 +22,50 @@ class User
     }
 
     /**
-     * @return array<string, mixed>|null
+     * @param array{nom: string, email: string, password: string, password_confirm: string} $data
+     * @return array<string, string>
+     */
+    public function validateInscription(array $data): array
+    {
+        $errors = [];
+
+        if ($data['nom'] === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($data['email'] === '') {
+            $errors['email'] = "L'e-mail est obligatoire.";
+        } elseif (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = "L'e-mail n'est pas valide.";
+        } elseif ($this->checkEmail($data['email'])) {
+            $errors['email'] = 'Cet e-mail est déjà utilisé.';
+        }
+
+        if (mb_strlen($data['password']) < 8) {
+            $errors['password'] = 'Le mot de passe doit faire au moins 8 caractères.';
+        } elseif ($data['password'] !== $data['password_confirm']) {
+            $errors['password_confirm'] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        return $errors;
+    }
+
+
+    /**
+     * @return array<string, mixed>|null the user (without password_hash), or null if bad credentials
      */
     public function authenticate(string $email, string $password): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, password_hash from users where email = :email');
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, password_hash FROM users WHERE email = :email');
         $stmt->execute([':email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$user || !password_verify($password, $user['password_hash'])) {
+        if ($user === false || !password_verify($password, $user['password_hash'])) {
             return null;
         }
+
         unset($user['password_hash']);
         return $user;
     }

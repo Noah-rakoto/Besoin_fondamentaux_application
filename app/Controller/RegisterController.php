@@ -23,35 +23,41 @@ class RegisterController
             $this->app->redirect('/');
             return;
         }
-        $this->app->render('register', ['error' => $this->app->request()->query['error'] ?? null]);
+        $this->app->render('register', ['errors' => [], 'old' => []]);
     }
 
     public function register(): void
     {
-        $email    = trim($this->app->request()->data->email ?? '');
-        $password = $this->app->request()->data->password ?? '';
-        $nom      = trim($this->app->request()->data->nom ?? '');
+        $data = $this->app->request()->data;
+        $form = [
+            'nom'              => trim((string) ($data->nom ?? '')),
+            'email'            => trim((string) ($data->email ?? '')),
+            'password'         => (string) ($data->password ?? ''),
+            'password_confirm' => (string) ($data->password_confirm ?? ''),
+        ];
 
-        if (empty($email) || empty($password) || empty($nom)) {
-            $this->app->redirect('/register?error=1');
-            return;
-        }
+        $userModel = new User($this->db);
 
         try {
-            $userModel = new User($this->db);
+            $errors = $userModel->validateInscription($form);
 
-            if ($userModel->checkEmail($email)) {
-                $this->app->redirect('/register?error=2');
+            if ($errors === []) {
+                $userModel->register($form['email'], $form['password'], $form['nom']);
+                $this->app->redirect('/login?registered=1');
                 return;
             }
-
-            $userModel->register($email, $password, $nom);
         } catch (PDOException $e) {
-            // 23000 = constraint violation (email already taken between check and insert)
-            $this->app->redirect($e->getCode() === '23000' ? '/register?error=2' : '/register?error=3');
-            return;
+            // 23000 = constraint violation (email taken between the check and the insert)
+            $errors = $e->getCode() === '23000'
+                ? ['email' => 'Cet e-mail est déjà utilisé.']
+                : ['global' => 'Une erreur est survenue, réessaie plus tard.'];
         }
 
-        $this->app->redirect('/login');
+        // Invalid: show the form again with the errors and what was typed (never the password)
+        $this->app->response()->status(422);
+        $this->app->render('register', [
+            'errors' => $errors,
+            'old'    => ['nom' => $form['nom'], 'email' => $form['email']],
+        ]);
     }
 }
