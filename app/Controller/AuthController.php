@@ -62,7 +62,8 @@ class AuthController
             'nom'     => $user['nom'],
             'role'    => $user['role'],
         ];
-        $this->app->redirect($user['role'] === 'admin' ? '/dashboard' : '/');
+        // Everyone goes to / until the dashboard exists
+        $this->app->redirect('/');
     }
 
     public function logOut(): void

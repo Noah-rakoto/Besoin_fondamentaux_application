@@ -1,40 +1,36 @@
 <?php
-
-declare(strict_types=1);
-
 namespace App\Controller;
 
-use App\Utils\Config;
+use App\Model\User;
 use flight\Engine;
+use flight\database\SimplePdo;
 
 /**
- * Welcome page controller — canonical controller example for the skeleton.
- *
- * No Flight:: facade. No $_ENV. Inject what you need.
+ * Temporary home page: shows who is logged in.
+ * Route protected by AuthMiddleware, so $_SESSION['user'] is set here.
  */
 class HomeController
 {
-    /** @var Engine */
-    private $app;
+    protected Engine $app;
+    protected SimplePdo $db;
 
-    /** @var Config */
-    private $config;
-
-    /**
-     * @param Engine $app
-     */
-    public function __construct(Engine $app, Config $config)
+    public function __construct(Engine $app, SimplePdo $db)
     {
         $this->app = $app;
-        $this->config = $config;
+        $this->db  = $db;
     }
 
     public function index(): void
     {
-        $this->app->render('welcome', [
-            'message' => 'You are gonna do great things!',
-            'env' => $this->config->env(),
-            'debug' => $this->config->isDebug(),
-        ]);
+        $user = (new User($this->db))->findById((int) $_SESSION['user']['id_user']);
+
+        // Account deleted since login: clear the session and go back to login
+        if ($user === null) {
+            $_SESSION = [];
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $this->app->render('home', ['user' => $user]);
     }
 }

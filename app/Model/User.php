@@ -14,6 +14,18 @@ class User
         $this->pdo = $pdo;
     }
 
+    /**
+     * @return array{id_user: int, nom: string, email: string, role: string}|null
+     */
+    public function findById(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role FROM users WHERE id_user = :id');
+        $stmt->execute([':id' => $id]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $user === false ? null : $user;
+    }
+
     public function checkEmail(string $email): bool
     {
         $stmt = $this->pdo->prepare('SELECT COUNT(*) FROM `users` WHERE email = :email');

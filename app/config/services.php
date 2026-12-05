@@ -20,7 +20,6 @@ use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
-use flight\Session;
 use Tracy\Debugger;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
@@ -59,25 +58,24 @@ $db = DatabaseFactory::create($config);
 // Variables available in every view
 $app->view()->set('csp_nonce', $nonce);
 $app->view()->set('app_env', $config->env());
-// Always trailing slash so <?= $base_url ?>login joins correctly under subpaths
+// Always ends with a slash, so in views: $base_url . "login" works under subpaths too
 $app->view()->set('base_url', $config->baseUrl());
 
 // ---------------------------------------------------------------------------
-// Session (flightphp/session)
+// Session: native PHP sessions, used through $_SESSION
 // ---------------------------------------------------------------------------
-$sessionOptions = [
-    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
-    'auto_commit' => true,
-];
-$savePath = $config->get('session.save_path');
-if ($savePath !== null && $savePath !== '') {
-    $sessionOptions['save_path'] = (string) $savePath;
+if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
+    $savePath = $config->get('session.save_path');
+    if ($savePath !== null && $savePath !== '') {
+        session_save_path((string) $savePath);
+    }
+    session_start([
+        'use_strict_mode'  => true,  // refuse session IDs the server didn't create
+        'use_only_cookies' => true,  // never accept the session ID from the URL
+        'cookie_httponly'  => true,  // JavaScript can't read the session cookie
+        'cookie_samesite'  => 'Lax', // cookie not sent on cross-site POSTs (CSRF)
+    ]);
 }
-// Defer session start on CLI
-if (PHP_SAPI === 'cli') {
-    $sessionOptions['start_session'] = false;
-}
-$session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -88,7 +86,6 @@ $container = new Dice();
 $substitutions = [
     Engine::class => $app,
     Config::class => $config,
-    Session::class => $session,
     SimplePdo::class => $db,
 ];
 
@@ -98,7 +95,6 @@ $container = $container->addRule('*', [
 
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
-$container = $container->addRule(Session::class, ['shared' => true]);
 $container = $container->addRule(SimplePdo::class, ['shared' => true]);
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {

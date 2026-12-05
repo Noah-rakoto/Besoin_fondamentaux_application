@@ -6,12 +6,13 @@ use flight\Engine;
 class AuthMiddleware
 {
     protected Engine $app;
-    protected string $role;
+    /** Required role; subclasses override it (see AdminMiddleware). */
+    protected string $role = 'user';
 
-    public function __construct(Engine $app, string $role = 'user')
+    // Only class-typed parameters here: Dice 4.0.4 breaks on scalar ones under PHP 8.5
+    public function __construct(Engine $app)
     {
-        $this->app  = $app;
-        $this->role = $role;
+        $this->app = $app;
     }
 
     /**

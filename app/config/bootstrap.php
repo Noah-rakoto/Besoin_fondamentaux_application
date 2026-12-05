@@ -10,7 +10,7 @@
  *     → Flight::app()
  *     → config.php (literals) + Config::mergeEnv
  *     → apply flight.* / timezone / CSP nonce
- *     → services.php (Tracy, SimplePdo, Views, Session, Dice)
+ *     → services.php (Tracy, SimplePdo, Views, native session, Dice)
  *     → routes.php
  *     → $app->start()
  */
@@ -78,7 +78,7 @@ $app->set('csp_nonce', $nonce);
 // Expose project root for commands/services that need filesystem paths
 $app->set('app.project_root', $projectRoot);
 
-// Services: Tracy, DB, Views, Session, Dice + container handler
+// Services: Tracy, DB, Views, native session, Dice + container handler
 require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();

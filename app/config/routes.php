@@ -17,7 +17,6 @@ use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 
 $router->group('', function (Router $router) {
-    $router->get('/', [HomeController::class, 'index']);
 
     $router->get('/login', [AuthController::class, 'showLogin']);
     $router->post('/login', [AuthController::class, 'login']);
@@ -26,7 +25,9 @@ $router->group('', function (Router $router) {
     $router->get('/register', [RegisterController::class, 'showRegister']);
     $router->post('/register', [RegisterController::class, 'register']);
 
+    // Logged-in users only
     $router->group('', function (Router $router) {
+        $router->get('/', [HomeController::class, 'index']);
         // $router->get('/profile', [ProfileController::class, 'index']);
     }, [AuthMiddleware::class]);
 
