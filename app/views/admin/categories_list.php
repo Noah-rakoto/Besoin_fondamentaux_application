@@ -78,6 +78,22 @@ $errors = $errors ?? [];
         display: inline;
     }
 
+    .btn-edit {
+        display: inline-block;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        border-radius: 6px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.9rem;
+        margin-right: 0.4rem;
+    }
+
+    .btn-edit:hover {
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+    }
+
     .btn-danger {
         background: transparent;
         border: 1px solid #f87171;
@@ -124,6 +140,8 @@ $errors = $errors ?? [];
                         <td><?= htmlspecialchars($c['name']) ?></td>
                         <td class="muted"><?= htmlspecialchars($c['description'] ?? '—') ?></td>
                         <td class="actions">
+                            <a class="btn-edit"
+                                href="<?= htmlspecialchars($base_url) ?>admin/categories/<?= (int) $c['id_category'] ?>/edit">Modifier</a>
                             <form method="post"
                                 action="<?= htmlspecialchars($base_url) ?>admin/categories/<?= (int) $c['id_category'] ?>/delete"
                                 data-confirm="Supprimer la catégorie « <?= htmlspecialchars($c['name']) ?> » ?">
