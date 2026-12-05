@@ -26,9 +26,10 @@
 
 ### Authentification (besoin 1)
 - [x] AuthMiddleware
-- [ ] Modèle `User` (table `users`)
+- [x] Modèle `User` (table `users`)
 - [ ] Inscription : validation serveur, `password_hash()`, e-mail unique
 - [ ] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
+  - [x] authenticate (string password)
 - [ ] Limite de tentatives de connexion
 - [ ] Déconnexion en `POST`
 - [ ] Remplacer `app/Model/AuthModel_sample.php` (pas de `$_SESSION` direct, pas de `Flight::`)
