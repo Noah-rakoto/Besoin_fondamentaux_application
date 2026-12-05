@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Middleware;
 
 use flight\Engine;
@@ -26,8 +27,8 @@ class AuthMiddleware
         }
 
         if ($this->role === 'admin' && ($_SESSION['user']['role'] ?? null) !== 'admin') {
-            $this->app->redirect('/');
-            exit;
+            $html = $this->app->view()->fetch('403');
+            $this->app->halt(403, $html);
         }
     }
 }
