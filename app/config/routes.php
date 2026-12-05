@@ -16,6 +16,7 @@ use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
+use App\Controller\ProfileController;
 
 $router->group('', function (Router $router) {
 
@@ -35,6 +36,14 @@ $router->group('', function (Router $router) {
     $router->group('/dashboard', function (Router $router) {
         $router->get('', [DashboardController::class, 'index']);
     }, [AdminMiddleware::class]);
+
+    $router->group('/profile', function (Router $router) {
+        $router->get('', [ProfileController::class, 'index']);
+        $router->get('/edit', [ProfileController::class, 'edit']);
+        $router->post('/edit', [ProfileController::class, 'updateProfile']);
+        $router->get('/change-password', [ProfileController::class, 'showChangePassword']);
+        $router->post('/change-password', [ProfileController::class, 'changePassword']);
+    }, [AuthMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
 
 // 404 page

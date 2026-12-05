@@ -58,10 +58,10 @@
 - [x] Fil d'Ariane sur les pages profondes
 
 ### Profil et paramètres (besoin 9)
-- [ ] Modifier son nom
-- [ ] Changer le mot de passe **en vérifiant l'ancien**
-- [ ] Changer l'e-mail en redemandant le mot de passe
-- [ ] Le rôle n'est **pas** modifiable depuis le profil
+- [x] Modifier son nom
+- [x] Changer le mot de passe **en vérifiant l'ancien**
+- [x] Changer l'e-mail en redemandant le mot de passe
+- [x] Le rôle n'est **pas** modifiable depuis le profil
 - [ ] (Bonus) budget mensuel, langue
 
 ### Admin

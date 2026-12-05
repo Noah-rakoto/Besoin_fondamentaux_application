@@ -96,4 +96,28 @@ class User
             ':updated_at'    => $now,
         ]);
     }
+    public function updateProfile(int $id_user, string $nom, string $email): void
+    {
+        $query = 'UPDATE users SET nom = :nom, email = :email, updated_at = :updated_at WHERE id_user = :id_user';
+        $now  = date('Y-m-d H:i:s');
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute([
+            ':nom'           => $nom,
+            ':email'         => $email,
+            ':updated_at'    => $now,
+            ':id_user'       => $id_user,
+        ]);
+    }
+    public function updatePassword(int $id_user ,string $new_password): void
+    {
+        $query = 'UPDATE users SET password_hash = :password_hash, updated_at = :updated_at WHERE id_user = :id_user';
+        $now  = date('Y-m-d H:i:s');
+        $stmt = $this->pdo->prepare($query);
+        $stmt->execute([
+            ':password_hash' => password_hash($new_password, PASSWORD_DEFAULT),
+            ':updated_at'    => $now,
+            ':id_user'       => $id_user,
+        ]);
+    }
+
 }
