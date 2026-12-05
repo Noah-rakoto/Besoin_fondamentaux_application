@@ -15,6 +15,7 @@ use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
+use App\Middleware\CsrfMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use flight\net\Router;
 use App\Controller\ProfileController;
@@ -58,8 +59,7 @@ $router->group('', function (Router $router) {
 
     }, [AdminMiddleware::class]);
 
-}, [SecurityHeadersMiddleware::class]);
-
+}, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
 // 404 page
 $app->map('notFound', function () use ($app) {
     $app->response()->status(404);
