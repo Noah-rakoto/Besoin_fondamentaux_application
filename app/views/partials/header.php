@@ -7,6 +7,7 @@
  * @var string $base_url
  * @var string|null $title
  */
+$currentUser = $_SESSION['user'] ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -43,7 +44,10 @@
             background: var(--panel);
         }
         header .brand { font-weight: 700; letter-spacing: 0.02em; }
-        header nav { display: flex; gap: 1rem; font-size: 0.95rem; }
+        header nav { display: flex; gap: 1rem; font-size: 0.95rem; align-items: center; flex: 1; }
+        header .user-menu { margin-left: auto; display: flex; gap: 1rem; align-items: center; }
+        header .user-menu form { margin: 0; }
+        header .user-menu button { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
         main { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem; }
         .card {
             background: var(--panel);
@@ -60,13 +64,64 @@
             border-radius: 4px;
             font-size: 0.9em;
         }
+        /* Forms */
+        form .field { margin-bottom: 1rem; }
+        form label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+        form input {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #0b1018;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        form input[aria-invalid="true"] { border-color: #f87171; }
+        .hint { color: var(--muted); font-size: 0.85rem; margin: 0.3rem 0 0; }
+        button {
+            padding: 0.6rem 1.2rem;
+            border: 0;
+            border-radius: 6px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { filter: brightness(1.1); }
+        /* Messages: icon + text, not only color */
+        .error, .success { margin: 0.35rem 0 0; font-size: 0.9rem; }
+        .error { color: #f87171; }
+        .success { color: #4ade80; }
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border: 1px solid currentColor;
+        }
     </style>
 </head>
 <body>
     <header>
         <div class="brand">FlightPHP</div>
         <nav>
-            <a href="<?= htmlspecialchars($base_url) ?>">Home</a>
+            <a href="<?= htmlspecialchars($base_url) ?>">Accueil</a>
+            <?php if ($currentUser !== null && ($currentUser['role'] ?? null) === 'admin'): ?>
+                <a href="<?= htmlspecialchars($base_url) ?>dashboard">Tableau de bord</a>
+            <?php endif; ?>
+
+            <div class="user-menu">
+                <?php if ($currentUser !== null): ?>
+                    <span class="muted"><?= htmlspecialchars((string) ($currentUser['nom'] ?? '')) ?></span>
+                    <form method="post" action="<?= htmlspecialchars($base_url) ?>logout">
+                        <button type="submit">Se déconnecter</button>
+                    </form>
+                <?php else: ?>
+                    <a href="<?= htmlspecialchars($base_url) ?>login">Connexion</a>
+                    <a href="<?= htmlspecialchars($base_url) ?>register">Créer un compte</a>
+                <?php endif; ?>
+            </div>
         </nav>
     </header>
     <main>

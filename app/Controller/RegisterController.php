@@ -50,7 +50,7 @@ class RegisterController
             // 23000 = constraint violation (email taken between the check and the insert)
             $errors = $e->getCode() === '23000'
                 ? ['email' => 'Cet e-mail est déjà utilisé.']
-                : ['global' => 'Une erreur est survenue, réessaie plus tard.'];
+                : ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'];
         }
 
         // Invalid: show the form again with the errors and what was typed (never the password)

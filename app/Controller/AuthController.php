@@ -40,7 +40,7 @@ class AuthController
         } catch (PDOException $e) {
             $this->app->response()->status(500);
             $this->app->render('login', [
-                'error' => 'Une erreur est survenue, réessaie plus tard.',
+                'error' => 'Une erreur est survenue, veuillez réessayer plus tard.',
                 'old'   => ['email' => $email],
             ]);
             return;

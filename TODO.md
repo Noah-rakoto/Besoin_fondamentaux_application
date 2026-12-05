@@ -35,7 +35,7 @@
   - [x] authenticate (string email, string password) dans User (`password_verify()`)
   - [x] login() in AuthController (`session_regenerate_id(true)`, erreurs SQL via `PDOException`)
   - [ ] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
-- [ ] Vues `login.php` et `register.php` (n'existent pas encore)
+- [x] Vues `login.php` et `register.php` (erreurs par champ, saisie conservée, message après inscription)
 - [ ] Limite de tentatives de connexion
 - [x] Déconnexion en `POST` (vide la session + supprime le cookie)
 - [x] Routes `GET/POST /login`, `POST /logout`, `GET/POST /register` dans `routes.php`
