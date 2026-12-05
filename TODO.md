@@ -43,12 +43,11 @@
 
 ### Autorisation (besoin 2)
 - [x] `AuthMiddleware` : redirige vers `/login` si non connecté
-- [ ] `AdminMiddleware` : 403 si `role != 'admin'`
-  - ⚠️ existe, mais redirige vers `/` au lieu de répondre 403
+- [x] `AdminMiddleware` : 403 si `role != 'admin'`
 - [x] Le rôle vient de la base / session, jamais du client
 - [x] Groupes de routes protégés dans `routes.php` (vides pour l'instant) : `AuthMiddleware` et `/dashboard` + `AdminMiddleware`
 - [x] Jeton CSRF sur tous les formulaires `POST`
-- [ ] Vérifier qu'aucune route n'est oubliée (API comprise)
+- [x] Vérifier qu'aucune route n'est oubliée (API comprise)
 
 ### Navigation (besoin 3)
 - [x] Menu différent selon le rôle (visiteur / user / admin)
@@ -62,7 +61,6 @@
 - [x] Changer le mot de passe **en vérifiant l'ancien**
 - [x] Changer l'e-mail en redemandant le mot de passe
 - [x] Le rôle n'est **pas** modifiable depuis le profil
-- [ ] (Bonus) budget mensuel, langue
 
 ### Admin
 - [x] CRUD des catégories
@@ -118,10 +116,3 @@
 - [ ] (Bonus) alerte de dépassement de budget
 
 ---
-
-- [ ] Créer `app/config/config.php` (depuis `config_sample.php`) et/ou `.env` : la base est maintenant **obligatoire**, l'appli ne démarre pas sans
-- [ ] Retirer le faux utilisateur de B
-- [ ] Brancher les routes de B derrière `AuthMiddleware`
-- [ ] Tests croisés : chacun teste les pages de l'autre (accès aux données d'autrui, CSRF, liste vide, 404)
-- [ ] `composer check` passe (PHPUnit + PHPStan niveau 8)
-- [ ] Fusion `dev` → `master`
