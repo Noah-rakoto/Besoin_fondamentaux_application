@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use App\Model\LoginAttempt;
 use App\Model\User;
 use flight\Engine;
 use flight\database\SimplePdo;
@@ -34,9 +35,27 @@ class AuthController
     {
         $email = trim($this->app->request()->data->email ?? '');
         $password = $this->app->request()->data->password ?? '';
+        $ip = (string) $this->app->request()->ip;
+        $attempts = new LoginAttempt($this->db);
 
         try {
+            // Checked before the password, so a blocked attacker learns nothing
+            if ($attempts->isLocked($email, $ip)) {
+                $this->app->response()->status(429);
+                $this->app->render('login', [
+                    'error' => 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
+                    'old' => ['email' => $email],
+                ]);
+                return;
+            }
+
             $user = (new User($this->db))->authenticate($email, $password);
+
+            if ($user === null) {
+                $attempts->recordFailure($email, $ip);
+            } else {
+                $attempts->clear($email);
+            }
         } catch (PDOException $e) {
             $this->app->response()->status(500);
             $this->app->render('login', [
