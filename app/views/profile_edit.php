@@ -25,6 +25,7 @@ $errors = $errors ?? [];
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>profile/edit" novalidate>
+        <?php include __DIR__ . '/partials/csrf.php'; ?>
         <div class="field">
             <label for="nom">Nom</label>
             <input type="text" id="nom" name="nom" required maxlength="100" autocomplete="name"

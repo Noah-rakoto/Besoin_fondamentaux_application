@@ -26,6 +26,7 @@ $old    = $old ?? [];
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>admin/categories" novalidate>
+        <?php include __DIR__ . '/../partials/csrf.php'; ?>
         <div class="field">
             <label for="name">Nom</label>
             <input type="text" id="name" name="name" required maxlength="100"

@@ -22,6 +22,7 @@ include __DIR__ . '/partials/header.php';
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>login" novalidate>
+        <?php include __DIR__ . '/partials/csrf.php'; ?>
         <div class="field">
             <label for="email">E-mail</label>
             <input type="email" id="email" name="email" required autocomplete="email" autofocus

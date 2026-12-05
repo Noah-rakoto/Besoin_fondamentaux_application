@@ -125,6 +125,7 @@ $errors = $errors ?? [];
                             <form method="post"
                                 action="<?= htmlspecialchars($base_url) ?>admin/categories/<?= (int) $c['id_category'] ?>/delete"
                                 data-confirm="Supprimer la catégorie « <?= htmlspecialchars($c['name']) ?> » ?">
+                                <?php include __DIR__ . '/../partials/csrf.php'; ?>
                                 <button type="submit" class="btn-danger">Supprimer</button>
                             </form>
                         </td>

@@ -24,6 +24,7 @@ $errors = $errors ?? [];
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>profile/change-password" novalidate>
+        <?php include __DIR__ . '/partials/csrf.php'; ?>
         <div class="field">
             <label for="old_password">Ancien mot de passe</label>
             <input type="password" id="old_password" name="old_password" required autocomplete="current-password">

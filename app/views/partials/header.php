@@ -115,6 +115,7 @@ $currentUser = $_SESSION['user'] ?? null;
                 <?php if ($currentUser !== null): ?>
                     <span class="muted"><?= htmlspecialchars((string) ($currentUser['nom'] ?? '')) ?></span>
                     <form method="post" action="<?= htmlspecialchars($base_url) ?>logout">
+                        <?php include __DIR__ . '/csrf.php'; ?>
                         <button type="submit">Se déconnecter</button>
                     </form>
                 <?php else: ?>
