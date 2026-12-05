@@ -11,6 +11,8 @@
 $title = 'Catégories';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
+$breadcrumb = ['Administration' => null, 'Catégories' => null];
+include __DIR__ . '/../partials/breadcrumb.php';
 
 $categories = $categories ?? [];
 $errors = $errors ?? [];

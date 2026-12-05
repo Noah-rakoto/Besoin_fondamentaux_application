@@ -10,6 +10,8 @@
 $title = 'Ajouter une catégorie';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
+$breadcrumb = ['Administration' => null, 'Catégories' => 'admin/categories/list', 'Ajouter' => null];
+include __DIR__ . '/../partials/breadcrumb.php';
 
 $errors = $errors ?? [];
 $old    = $old ?? [];

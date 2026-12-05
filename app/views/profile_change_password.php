@@ -9,6 +9,8 @@
 $title = 'Changer mon mot de passe';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
+$breadcrumb = ['Mon profil' => 'profile', 'Mot de passe' => null];
+include __DIR__ . '/partials/breadcrumb.php';
 
 $errors = $errors ?? [];
 ?>

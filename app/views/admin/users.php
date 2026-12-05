@@ -8,6 +8,8 @@
 $title = 'Liste des utilisateurs';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
+$breadcrumb = ['Administration' => null, 'Utilisateurs' => null];
+include __DIR__ . '/../partials/breadcrumb.php';
 ?>
 <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
     .table { width: 100%; border-collapse: collapse; margin-top: 1rem; }

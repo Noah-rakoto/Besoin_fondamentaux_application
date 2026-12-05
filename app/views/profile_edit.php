@@ -10,6 +10,8 @@
 $title = 'Modifier mon profil';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
+$breadcrumb = ['Mon profil' => 'profile', 'Modifier' => null];
+include __DIR__ . '/partials/breadcrumb.php';
 
 $errors = $errors ?? [];
 ?>
