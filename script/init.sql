@@ -28,5 +28,5 @@ CREATE TABLE depense(
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     FOREIGN KEY (id_user) REFERENCES users(id_user) ON DELETE CASCADE,
-    FOREIGN KEY (id_category) REFERENCES categories(id_category) ON DELETE SET NULL
+    FOREIGN KEY (id_category) REFERENCES categories(id_category) ON DELETE RESTRICT
 );
