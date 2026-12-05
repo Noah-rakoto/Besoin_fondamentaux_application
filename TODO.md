@@ -28,8 +28,11 @@
 - [x] AuthMiddleware
 - [x] Modèle `User` (table `users`)
 - [ ] Inscription : validation serveur, `password_hash()`, e-mail unique
+  - [ ] register(string $email, string $password, string $nom) dans User
+  - [ ] create() in AuthController
 - [ ] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
-  - [x] authenticate (string password)
+  - [x] authenticate (string email, string password) dans User
+  - [ ] login() in AuthController
 - [ ] Limite de tentatives de connexion
 - [ ] Déconnexion en `POST`
 - [ ] Remplacer `app/Model/AuthModel_sample.php` (pas de `$_SESSION` direct, pas de `Flight::`)

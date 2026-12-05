@@ -1,5 +1,5 @@
 <?php
-namespace app\middlewares;
+namespace App\Middleware;
 
 use flight\Engine;
 
@@ -14,14 +14,17 @@ class AuthMiddleware
         $this->role = $role;
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function before(array $params): void
     {
-        if (empty($_SESSION['idUser'])) {
+        if (empty($_SESSION['id_user'])) {
             $this->app->redirect('/login');
             exit;
         }
 
-        if ($this->role === 'admin' && empty($_SESSION['isAdmin'])) {
+        if ($this->role === 'admin' && ($_SESSION['role'] ?? null) !== 'admin') {
             $this->app->redirect('/');
             exit;
         }

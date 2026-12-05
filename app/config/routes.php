@@ -4,27 +4,33 @@
  * Application routes.
  *
  * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
+ * @var \flight\Engine $app
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AuthController;
 use App\Controller\HomeController;
-use App\Controller\PostController;
+use App\Controller\RegisterController;
+use App\Middleware\AdminMiddleware;
+use App\Middleware\AuthMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
-$router->group('', function (Router $router) use ($config) {
+$router->group('', function (Router $router) {
     $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    $router->get('/login', [AuthController::class, 'showLogin']);
+    $router->post('/login', [AuthController::class, 'login']);
+    $router->post('/logout', [AuthController::class, 'logOut']);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
-    }
+    $router->get('/register', [RegisterController::class, 'showRegister']);
+    $router->post('/register', [RegisterController::class, 'register']);
+
+    $router->group('', function (Router $router) {
+        // $router->get('/profile', [ProfileController::class, 'index']);
+    }, [AuthMiddleware::class]);
+
+    $router->group('/dashboard', function (Router $router) {
+        // $router->get('', [DashboardController::class, 'index']);
+    }, [AdminMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);

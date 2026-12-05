@@ -15,15 +15,6 @@ use PDO;
 final class DatabaseFactory
 {
     /**
-     * Whether database is configured (driver non-empty).
-     */
-    public static function isEnabled(Config $config): bool
-    {
-        $driver = (string) $config->get('database.driver', '');
-        return $driver !== '';
-    }
-
-    /**
      * Create a SimplePdo instance from config.
      *
      * @throws InvalidArgumentException When driver is empty or unsupported

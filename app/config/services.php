@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -51,16 +51,9 @@ if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExten
 }
 
 // ---------------------------------------------------------------------------
-// Database (SimplePdo) — optional if driver is empty
+// Database (SimplePdo) — required: throws if database.driver is not set
 // ---------------------------------------------------------------------------
-$db = null;
-if (DatabaseFactory::isEnabled($config)) {
-    $db = DatabaseFactory::create($config);
-    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
-    $app->map('db', function () use ($db) {
-        return $db;
-    });
-}
+$db = DatabaseFactory::create($config);
 
 // ---------------------------------------------------------------------------
 // Twig
@@ -120,11 +113,8 @@ $substitutions = [
     Config::class => $config,
     Environment::class => $twig,
     Session::class => $session,
+    SimplePdo::class => $db,
 ];
-
-if ($db instanceof SimplePdo) {
-    $substitutions[SimplePdo::class] = $db;
-}
 
 $container = $container->addRule('*', [
     'substitutions' => $substitutions,
@@ -134,9 +124,7 @@ $container = $container->addRule('*', [
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
-if ($db instanceof SimplePdo) {
-    $container = $container->addRule(SimplePdo::class, ['shared' => true]);
-}
+$container = $container->addRule(SimplePdo::class, ['shared' => true]);
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
