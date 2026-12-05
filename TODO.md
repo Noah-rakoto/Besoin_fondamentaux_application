@@ -36,7 +36,7 @@
   - [x] login() in AuthController (`session_regenerate_id(true)`, erreurs SQL via `PDOException`)
   - [x] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
 - [x] Vues `login.php` et `register.php` (erreurs par champ, saisie conservée, message après inscription)
-- [ ] Limite de tentatives de connexion
+- [x] Limite de tentatives de connexion (5 échecs / 15 min par e-mail ou IP → 429)
 - [x] Déconnexion en `POST` (vide la session + supprime le cookie)
 - [x] Routes `GET/POST /login`, `POST /logout`, `GET/POST /register` dans `routes.php`
 - [x] Contrôleurs : `SimplePdo` injecté par Dice (plus de `$this->app->db()`)
