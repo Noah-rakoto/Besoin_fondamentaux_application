@@ -19,13 +19,14 @@
 
 ## Utilisateurs et accès
 
-### Retour utilisateur (à livrer en premier, B en dépend)
+### Retour utilisateur (à livrer en prermier, B en dépend)
 - [ ] Service de messages flash (succès / erreur) injecté par Dice, affiché dans le layout
 - [ ] Messages qui ne disparaissent pas trop vite, pas seulement signalés par la couleur (icône / texte)
 - [ ] Page d'erreur générique : jamais d'erreur technique affichée telle quelle
 
 ### Authentification (besoin 1)
-- [ ] Modèle `User` (ActiveRecord, table `users`)
+- [x] AuthMiddleware
+- [ ] Modèle `User` (table `users`)
 - [ ] Inscription : validation serveur, `password_hash()`, e-mail unique
 - [ ] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
 - [ ] Limite de tentatives de connexion
