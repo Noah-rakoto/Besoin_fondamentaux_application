@@ -14,7 +14,7 @@ class AuthController
     public function __construct(Engine $app, SimplePdo $db)
     {
         $this->app = $app;
-        $this->db  = $db;
+        $this->db = $db;
     }
 
     public function showLogin(): void
@@ -24,15 +24,15 @@ class AuthController
             return;
         }
         $this->app->render('login', [
-            'error'      => null,
-            'old'        => [],
+            'error' => null,
+            'old' => [],
             'registered' => ($this->app->request()->query['registered'] ?? null) === '1',
         ]);
     }
 
     public function login(): void
     {
-        $email    = trim($this->app->request()->data->email ?? '');
+        $email = trim($this->app->request()->data->email ?? '');
         $password = $this->app->request()->data->password ?? '';
 
         try {
@@ -41,7 +41,7 @@ class AuthController
             $this->app->response()->status(500);
             $this->app->render('login', [
                 'error' => 'Une erreur est survenue, veuillez réessayer plus tard.',
-                'old'   => ['email' => $email],
+                'old' => ['email' => $email],
             ]);
             return;
         }
@@ -50,7 +50,7 @@ class AuthController
             $this->app->response()->status(422);
             $this->app->render('login', [
                 'error' => "L'e-mail ou le mot de passe est incorrect.",
-                'old'   => ['email' => $email],
+                'old' => ['email' => $email],
             ]);
             return;
         }
@@ -59,11 +59,15 @@ class AuthController
         // Session contract: user = {id_user, nom, role}
         $_SESSION['user'] = [
             'id_user' => (int) $user['id_user'],
-            'nom'     => $user['nom'],
-            'role'    => $user['role'],
+            'nom' => $user['nom'],
+            'role' => $user['role'],
         ];
         // Everyone goes to / until the dashboard exists
-        $this->app->redirect('/');
+        if ($user['role'] === 'admin') {
+            $this->app->redirect('/dashboard');
+        } else {
+            $this->app->redirect('/');
+        }
     }
 
     public function logOut(): void
@@ -86,4 +90,5 @@ class AuthController
         session_destroy();
         $this->app->redirect('/login');
     }
+
 }

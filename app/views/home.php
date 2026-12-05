@@ -6,7 +6,9 @@
  */
 $title = 'Accueil';
 include __DIR__ . '/partials/header.php';
+include __DIR__ . '/partials/sidebar.php';
 ?>
+
 <div class="card">
     <h1>Bonjour <?= htmlspecialchars($user['nom']) ?></h1>
     <p class="muted">Page d'accueil provisoire.</p>

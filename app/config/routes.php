@@ -9,6 +9,7 @@
  */
 
 use App\Controller\AuthController;
+use App\Controller\DashboardController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Middleware\AdminMiddleware;
@@ -32,6 +33,12 @@ $router->group('', function (Router $router) {
     }, [AuthMiddleware::class]);
 
     $router->group('/dashboard', function (Router $router) {
-        // $router->get('', [DashboardController::class, 'index']);
+        $router->get('', [DashboardController::class, 'index']);
     }, [AdminMiddleware::class]);
 }, [SecurityHeadersMiddleware::class]);
+
+// 404 page
+$app->map('notFound', function () use ($app) {
+    $app->response()->status(404);
+    $app->render('404');
+});

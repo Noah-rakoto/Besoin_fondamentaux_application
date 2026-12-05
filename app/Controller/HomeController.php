@@ -31,6 +31,6 @@ class HomeController
             return;
         }
 
-        $this->app->render('home', ['user' => $user]);
+        $this->app->render('home', ['user' => $user , 'role' => $user['role']]);
     }
 }
