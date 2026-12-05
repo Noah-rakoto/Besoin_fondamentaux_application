@@ -65,9 +65,9 @@
 - [ ] (Bonus) budget mensuel, langue
 
 ### Admin
-- [ ] CRUD des catégories
-- [ ] Suppression d'une catégorie utilisée : message clair (« X dépenses utilisent cette catégorie ») au lieu de l'erreur SQL `RESTRICT`
-- [ ] Liste des utilisateurs (lecture seule)
+- [x] CRUD des catégories
+- [x] Suppression d'une catégorie utilisée : message clair (« X dépenses utilisent cette catégorie ») au lieu de l'erreur SQL `RESTRICT`
+- [x] Liste des utilisateurs (lecture seule)
 
 ---
 

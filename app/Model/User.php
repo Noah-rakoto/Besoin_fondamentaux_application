@@ -119,5 +119,14 @@ class User
             ':id_user'       => $id_user,
         ]);
     }
+    /**
+     * @return array<int, array{id_user: int, nom: string, email: string, role: string}>
+     */
+    public function findAll() : array
+    {
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role FROM users ORDER BY nom');
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
 }

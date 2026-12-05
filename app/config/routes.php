@@ -8,6 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
+use App\Controller\AdminController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
@@ -44,6 +45,19 @@ $router->group('', function (Router $router) {
         $router->get('/change-password', [ProfileController::class, 'showChangePassword']);
         $router->post('/change-password', [ProfileController::class, 'changePassword']);
     }, [AuthMiddleware::class]);
+
+    $router->group('/admin', function (Router $router) {
+        // Admin-only routes go here
+        $router->get('', [AdminController::class, 'index']);
+        $router->get('/users', [AdminController::class, 'listUsers']);
+        $router->get('/categories', [AdminController::class, 'pageCategories']);
+        $router->post('/categories', [AdminController::class, 'Categories']);
+        $router->get('/categories', [AdminController::class, 'listeCategories']);
+        $router->get('/categories/list', [AdminController::class, 'listeCategories']);
+        $router->post('/categories/@id/delete', [AdminController::class, 'modifierCategories']);
+
+    }, [AdminMiddleware::class]);
+
 }, [SecurityHeadersMiddleware::class]);
 
 // 404 page
