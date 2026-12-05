@@ -2,10 +2,6 @@
 ---
 
 ## Étape 0
-
-- [ ] Passer `script/init.sql` + `script/data.sql` en migrations dans `migrations/` (`YYYYMMDDHHMMSS_*.sql`), vérifier `php runway migrate`
-- [ ] Activer `PRAGMA foreign_keys = ON` à chaque connexion (`app/Utils/DatabaseFactory.php`) — sinon `RESTRICT` / `CASCADE` sont ignorés
-- [ ] Ajouter au schéma (nouvelle migration) : `depense.deleted_at` (corbeille) et la table `depense_historique` (`id_depense`, `id_user`, `action`, `changes`, `created_at`)
 - [ ] Figer `app/views/layout.twig` : menu, zone de messages flash, blocs `title` / `content`
 - [ ] Fixer le contrat de session : `user = {id_user, nom, role}`
 - [ ] Fixer la liste des routes (tableau ci-dessous)
