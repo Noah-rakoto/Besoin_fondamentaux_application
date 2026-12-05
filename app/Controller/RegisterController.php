@@ -19,7 +19,7 @@ class RegisterController
 
     public function showRegister(): void
     {
-        if (!empty($_SESSION['id_user'])) {
+        if (!empty($_SESSION['user'])) {
             $this->app->redirect('/');
             return;
         }

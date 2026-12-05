@@ -19,12 +19,12 @@ class AuthMiddleware
      */
     public function before(array $params): void
     {
-        if (empty($_SESSION['id_user'])) {
+        if (empty($_SESSION['user']['id_user'])) {
             $this->app->redirect('/login');
             exit;
         }
 
-        if ($this->role === 'admin' && ($_SESSION['role'] ?? null) !== 'admin') {
+        if ($this->role === 'admin' && ($_SESSION['user']['role'] ?? null) !== 'admin') {
             $this->app->redirect('/');
             exit;
         }

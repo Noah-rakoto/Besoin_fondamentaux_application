@@ -3,7 +3,7 @@
 
 ## Étape 0
 - [ ] Figer `app/views/layout.twig` : menu, zone de messages flash, blocs `title` / `content`
-- [ ] Fixer le contrat de session : `user = {id_user, nom, role}`
+- [x] Fixer le contrat de session : `user = {id_user, nom, role}` → `$_SESSION['user']['id_user' | 'nom' | 'role']`
 - [ ] Fixer la liste des routes (tableau ci-dessous)
 - [ ] Créer les branches `feat/...` depuis `dev`
 
@@ -28,25 +28,32 @@
 - [x] AuthMiddleware
 - [x] Modèle `User` (table `users`)
 - [ ] Inscription : validation serveur, `password_hash()`, e-mail unique
-  - [ ] register(string $email, string $password, string $nom) dans User
-  - [ ] create() in AuthController
+  - [x] register(string $email, string $password, string $nom) dans User (`password_hash()`)
+  - [x] register() dans RegisterController (champs vides, e-mail déjà pris, erreurs SQL via `PDOException`)
+  - [ ] Validation serveur complète (format e-mail, longueur du mot de passe, confirmation)
 - [ ] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
-  - [x] authenticate (string email, string password) dans User
-  - [ ] login() in AuthController
+  - [x] authenticate (string email, string password) dans User (`password_verify()`)
+  - [x] login() in AuthController (`session_regenerate_id(true)`, erreurs SQL via `PDOException`)
+  - [ ] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
+- [ ] Vues `login.twig` et `register.twig` (n'existent pas encore)
 - [ ] Limite de tentatives de connexion
-- [ ] Déconnexion en `POST`
-- [ ] Remplacer `app/Model/AuthModel_sample.php` (pas de `$_SESSION` direct, pas de `Flight::`)
+- [x] Déconnexion en `POST` (vide la session + supprime le cookie)
+- [x] Routes `GET/POST /login`, `POST /logout`, `GET/POST /register` dans `routes.php`
+- [x] Contrôleurs : `SimplePdo` injecté par Dice (plus de `$this->app->db()`)
 
 ### Autorisation (besoin 2)
-- [ ] `AuthMiddleware` : redirige vers `/login` si non connecté
+- [x] `AuthMiddleware` : redirige vers `/login` si non connecté
 - [ ] `AdminMiddleware` : 403 si `role != 'admin'`
-- [ ] Le rôle vient de la base / session, jamais du client
+  - ⚠️ existe, mais redirige vers `/` au lieu de répondre 403
+- [x] Le rôle vient de la base / session, jamais du client
+- [x] Groupes de routes protégés dans `routes.php` (vides pour l'instant) : `AuthMiddleware` et `/dashboard` + `AdminMiddleware`
 - [ ] Jeton CSRF sur tous les formulaires `POST`
 - [ ] Vérifier qu'aucune route n'est oubliée (API comprise)
 
 ### Navigation (besoin 3)
 - [ ] Menu différent selon le rôle (visiteur / user / admin)
 - [ ] Page d'accueil : redirige vers `/dashboard` si connecté, sinon `/login`
+  - ⚠️ après connexion, un admin est envoyé vers `/dashboard` mais aucune route n'y répond encore (404)
 - [ ] Page 404
 - [ ] Fil d'Ariane sur les pages profondes
 
@@ -112,6 +119,7 @@
 
 ---
 
+- [ ] Créer `app/config/config.php` (depuis `config_sample.php`) et/ou `.env` : la base est maintenant **obligatoire**, l'appli ne démarre pas sans
 - [ ] Retirer le faux utilisateur de B
 - [ ] Brancher les routes de B derrière `AuthMiddleware`
 - [ ] Tests croisés : chacun teste les pages de l'autre (accès aux données d'autrui, CSRF, liste vide, 404)

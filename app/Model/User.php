@@ -26,7 +26,7 @@ class User
      */
     public function authenticate(string $email, string $password): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id_user, email, role, password_hash from users where email = :email');
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, password_hash from users where email = :email');
         $stmt->execute([':email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 

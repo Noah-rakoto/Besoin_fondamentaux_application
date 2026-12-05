@@ -19,7 +19,7 @@ class AuthController
 
     public function showLogin(): void
     {
-        if (!empty($_SESSION['id_user'])) {
+        if (!empty($_SESSION['user'])) {
             $this->app->redirect('/');
             return;
         }
@@ -44,9 +44,12 @@ class AuthController
         }
 
         session_regenerate_id(true);
-        $_SESSION['id_user']   = $user['id_user'];
-        $_SESSION['username'] = $user['email'];
-        $_SESSION['role'] = $user['role'];
+        // Session contract: user = {id_user, nom, role}
+        $_SESSION['user'] = [
+            'id_user' => (int) $user['id_user'],
+            'nom'     => $user['nom'],
+            'role'    => $user['role'],
+        ];
         $this->app->redirect($user['role'] === 'admin' ? '/dashboard' : '/');
     }
 
