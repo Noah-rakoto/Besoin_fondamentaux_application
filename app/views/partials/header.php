@@ -1,10 +1,20 @@
+<?php
+/**
+ * Page header. Include at the top of every page:
+ *   <?php $title = 'My page'; include __DIR__ . '/partials/header.php'; ?>
+ *
+ * @var string $csp_nonce
+ * @var string $base_url
+ * @var string|null $title
+ */
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FlightPHP Skeleton{% endblock %}</title>
-    <style nonce="{{ csp_nonce }}">
+    <title><?= htmlspecialchars($title ?? 'Suivi de dépenses') ?></title>
+    <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
         :root {
             --bg: #0f1419;
             --panel: #1a2332;
@@ -51,17 +61,12 @@
             font-size: 0.9em;
         }
     </style>
-    {% block head %}{% endblock %}
 </head>
 <body>
     <header>
         <div class="brand">FlightPHP</div>
         <nav>
-            <a href="{{ base_url }}">Home</a>
+            <a href="<?= htmlspecialchars($base_url) ?>">Home</a>
         </nav>
     </header>
     <main>
-        {% block body %}{% endblock %}
-    </main>
-</body>
-</html>

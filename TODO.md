@@ -2,10 +2,10 @@
 ---
 
 ## Étape 0
-- [ ] Figer `app/views/layout.twig` : menu, zone de messages flash, blocs `title` / `content`
+- [ ] Figer `app/views/partials/header.php` / `footer.php` : menu, zone de messages flash, variable `$title`
 - [x] Fixer le contrat de session : `user = {id_user, nom, role}` → `$_SESSION['user']['id_user' | 'nom' | 'role']`
 - [ ] Fixer la liste des routes (tableau ci-dessous)
-- [ ] Créer les branches `feat/...` depuis `dev`
+- [x] Créer les branches `feat/...` depuis `dev`
 
 | Routes A | Routes B |
 |---|---|
@@ -35,7 +35,7 @@
   - [x] authenticate (string email, string password) dans User (`password_verify()`)
   - [x] login() in AuthController (`session_regenerate_id(true)`, erreurs SQL via `PDOException`)
   - [ ] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
-- [ ] Vues `login.twig` et `register.twig` (n'existent pas encore)
+- [ ] Vues `login.php` et `register.php` (n'existent pas encore)
 - [ ] Limite de tentatives de connexion
 - [x] Déconnexion en `POST` (vide la session + supprime le cookie)
 - [x] Routes `GET/POST /login`, `POST /logout`, `GET/POST /register` dans `routes.php`
@@ -91,7 +91,7 @@
 - [ ] Boutons modifier / supprimer, lien retour vers la liste (avec ses filtres)
 
 ### Formulaire (besoin 6)
-- [ ] Création et modification (même vue Twig)
+- [ ] Création et modification (même vue PHP)
 - [ ] Champs typés : montant (`number`), date (`date`), catégorie (liste déroulante)
 - [ ] Validation **serveur** : montant ≥ 0, date valide, catégorie existante, libellé non vide
 - [ ] Messages d'erreur précis par champ
