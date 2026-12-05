@@ -27,14 +27,14 @@
 ### Authentification (besoin 1)
 - [x] AuthMiddleware
 - [x] Modèle `User` (table `users`)
-- [ ] Inscription : validation serveur, `password_hash()`, e-mail unique
+- [x] Inscription : validation serveur, `password_hash()`, e-mail unique
   - [x] register(string $email, string $password, string $nom) dans User (`password_hash()`)
   - [x] register() dans RegisterController (champs vides, e-mail déjà pris, erreurs SQL via `PDOException`)
-  - [ ] Validation serveur complète (format e-mail, longueur du mot de passe, confirmation)
-- [ ] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
+  - [x] Validation serveur complète (format e-mail, longueur du mot de passe, confirmation)
+- [x] Connexion : `password_verify()`, `session_regenerate_id()`, message générique « identifiants invalides »
   - [x] authenticate (string email, string password) dans User (`password_verify()`)
   - [x] login() in AuthController (`session_regenerate_id(true)`, erreurs SQL via `PDOException`)
-  - [ ] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
+  - [x] Afficher le message générique dans la vue (`?error=1` identifiants, `?error=2` erreur serveur)
 - [x] Vues `login.php` et `register.php` (erreurs par champ, saisie conservée, message après inscription)
 - [ ] Limite de tentatives de connexion
 - [x] Déconnexion en `POST` (vide la session + supprime le cookie)
