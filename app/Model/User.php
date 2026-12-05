@@ -72,12 +72,16 @@ class User
 
     public function register(string $email, string $password, string $nom): void
     {
-        $query = 'INSERT INTO users (email, password_hash, nom) VALUES (:email, :password_hash, :nom)';
+        $query = 'INSERT INTO users (email, password_hash, nom, created_at, updated_at)
+                  VALUES (:email, :password_hash, :nom, :created_at, :updated_at)';
+        $now  = date('Y-m-d H:i:s');
         $stmt = $this->pdo->prepare($query);
         $stmt->execute([
-            ':email'    => $email,
+            ':email'         => $email,
             ':password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            ':nom' => $nom,
+            ':nom'           => $nom,
+            ':created_at'    => $now,
+            ':updated_at'    => $now,
         ]);
     }
 }

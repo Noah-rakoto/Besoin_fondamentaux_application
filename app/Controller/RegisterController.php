@@ -47,8 +47,12 @@ class RegisterController
                 return;
             }
         } catch (PDOException $e) {
-            // 23000 = constraint violation (email taken between the check and the insert)
-            $errors = $e->getCode() === '23000'
+            try {
+                $emailTaken = $userModel->checkEmail($form['email']);
+            } catch (PDOException $e2) {
+                $emailTaken = false;
+            }
+            $errors = $emailTaken
                 ? ['email' => 'Cet e-mail est déjà utilisé.']
                 : ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'];
         }
