@@ -53,7 +53,6 @@ $router->group('', function (Router $router) {
         $router->get('/users', [AdminController::class, 'listUsers']);
         $router->get('/categories', [AdminController::class, 'pageCategories']);
         $router->post('/categories', [AdminController::class, 'Categories']);
-        $router->get('/categories', [AdminController::class, 'listeCategories']);
         $router->get('/categories/list', [AdminController::class, 'listeCategories']);
         $router->post('/categories/@id/delete', [AdminController::class, 'modifierCategories']);
 
