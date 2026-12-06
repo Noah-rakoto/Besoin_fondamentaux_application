@@ -18,6 +18,55 @@ class DepenseHistorique
     }
 
     /**
+     * Écrit une ligne dans l'historique d'une dépense (+ une ligne de détail par champ modifié).
+     *
+     * $avant / $apres : valeurs des champs suivis (DhDetail::CHAMPS : category, amount, label, date_depense).
+     *  - creation     : $avant = [], $apres = nouvelles valeurs
+     *  - modification : $avant = valeurs en base, $apres = valeurs envoyées
+     *                   → aucune ligne écrite si rien n'a changé
+     *  - suppression / restauration : $avant = $apres = [] (aucun détail)
+     *
+     * À appeler dans la même transaction que l'écriture sur `depense`.
+     *
+     * @param array<string, scalar|null> $avant
+     * @param array<string, scalar|null> $apres
+     */
+    public function enregistrer(int $id_depense, int $id_user, string $action, array $avant = [], array $apres = []): void
+    {
+        // Champs réellement modifiés : [champ => [ancienne, nouvelle]]
+        $changements = [];
+        foreach (DhDetail::CHAMPS as $champ) {
+            if (!array_key_exists($champ, $avant) && !array_key_exists($champ, $apres)) {
+                continue;
+            }
+            $ancienne = isset($avant[$champ]) ? (string) $avant[$champ] : null;
+            $nouvelle = isset($apres[$champ]) ? (string) $apres[$champ] : null;
+            if ($champ === 'amount' && $ancienne !== null && $nouvelle !== null && (float) $ancienne === (float) $nouvelle) {
+                continue; // "120" et "120.0" : même montant
+            }
+            if ($ancienne !== $nouvelle) {
+                $changements[$champ] = [$ancienne, $nouvelle];
+            }
+        }
+
+        if ($action === Action::MODIFICATION && $changements === []) {
+            return;
+        }
+
+        $id_action = (new Action($this->pdo))->findIdByNom($action);
+        if ($id_action === null) {
+            throw new \InvalidArgumentException("Action d'historique inconnue : $action");
+        }
+
+        $id_historique = $this->create($id_depense, $id_user, $id_action);
+
+        $detail = new DhDetail($this->pdo);
+        foreach ($changements as $champ => [$ancienne, $nouvelle]) {
+            $detail->create($id_historique, $champ, $ancienne, $nouvelle);
+        }
+    }
+
+    /**
      * Enregistre une action et renvoie l'id_historique créé
      * (à passer ensuite à DhDetail::create pour chaque champ modifié).
      */
