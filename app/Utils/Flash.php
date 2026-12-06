@@ -1,12 +1,19 @@
-<?php 
+<?php
+
 namespace App\Utils;
 
 class Flash
 {
     private const KEY = 'flash';
 
-    public function success(string $message): void { $this->add('success', $message); }
-    public function error(string $message): void   { $this->add('error', $message); }
+    public function success(string $message): void
+    {
+        $this->add('success', $message);
+    }
+    public function error(string $message): void
+    {
+        $this->add('error', $message);
+    }
 
     public function add(string $type, string $message): void
     {

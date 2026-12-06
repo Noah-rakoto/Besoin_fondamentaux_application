@@ -3,6 +3,7 @@ namespace App\Controller;
 
 use App\Model\Categories;
 use App\Model\User;
+use App\Utils\Flash;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
@@ -11,11 +12,13 @@ class AdminController
 {
     protected Engine $app;
     protected SimplePdo $db;
+    protected Flash $flash;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Flash $flash)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->flash = $flash;
     }
     public function index(): void
     {
@@ -86,6 +89,7 @@ class AdminController
             return;
         }
 
+        $this->flash->success('Catégorie supprimée.');
         $this->app->redirect('/admin/categories/list');
     }
     public function editCategories(string $id): void
@@ -93,6 +97,7 @@ class AdminController
         try {
             $category = (new Categories($this->db))->findById((int) $id);
         } catch (PDOException $e) {
+            $this->flash->error('Impossible de charger la catégorie, veuillez réessayer plus tard.');
             $this->app->redirect('/admin/categories/list');
             return;
         }
@@ -118,6 +123,7 @@ class AdminController
         try {
             $category = $categoriesModel->findById($id);
         } catch (PDOException $e) {
+            $this->flash->error('Impossible de charger la catégorie, veuillez réessayer plus tard.');
             $this->app->redirect('/admin/categories/list');
             return;
         }
@@ -176,6 +182,7 @@ class AdminController
             return;
         }
 
+        $this->flash->success('Catégorie modifiée.');
         $this->app->redirect('/admin/categories/list');
     }
 

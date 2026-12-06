@@ -6,6 +6,7 @@
  * @var string $csp_nonce
  * @var string $base_url
  * @var string|null $title
+ * @var \App\Utils\Flash $flash
  */
 $currentUser = $_SESSION['user'] ?? null;
 ?>
@@ -126,3 +127,10 @@ $currentUser = $_SESSION['user'] ?? null;
         </nav>
     </header>
     <main>
+<?php foreach ($flash->consume() as $f): ?>
+    <div class="alert <?= $f['type'] === 'success' ? 'success' : 'error' ?>"
+         role="<?= $f['type'] === 'success' ? 'status' : 'alert' ?>">
+        <?= $f['type'] === 'success' ? '✔' : '✖' ?>
+        <?= htmlspecialchars($f['message']) ?>
+    </div>
+<?php endforeach; ?>
