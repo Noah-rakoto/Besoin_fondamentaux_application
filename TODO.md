@@ -83,7 +83,7 @@
 - [x] Total des dépenses affichées
 
 ### Détail (besoin 5)
-- [ ] Dépense + catégorie en **une** requête (jointure, pas de N+1)
+- [x] Dépense + catégorie en **une** requête (jointure, pas de N+1)
 - [ ] 404 si l'id n'existe pas **ou** appartient à un autre utilisateur (tester Bob → dépense d'Alice)
 - [x] Historique des modifications (`depense_historique`)
 - [ ] Boutons modifier / supprimer, lien retour vers la liste (avec ses filtres)
