@@ -17,7 +17,9 @@ use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
+use flight\net\Route;
 use flight\net\Router;
+use Tracy\Debugger;
 use App\Controller\ProfileController;
 
 $router->group('', function (Router $router) {
@@ -61,8 +63,37 @@ $router->group('', function (Router $router) {
     }, [AdminMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
-// 404 page
+
 $app->map('notFound', function () use ($app) {
-    $app->response()->status(404);
-    $app->render('404');
+    $html = $app->view()->fetch('error', ['code' => 404]);
+    $response = $app->response();
+    $response->clearBody();
+    $response->status(404);
+    $response->write($html)->send();
+});
+
+// 405: the URL exists but not with this HTTP method (e.g. GET on a POST-only route)
+$app->map('methodNotFound', function (Route $route) use ($app) {
+    $app->response()->setHeader('Allow', implode(', ', $route->methods));
+    $app->halt(405, $app->view()->fetch('error', ['code' => 405]));
+});
+
+// 500: uncaught exception. Only used when flight.handle_errors is true (APP_DEBUG off);
+// in debug mode Tracy shows the full error instead.
+// The real error goes to app/log, the user only sees a generic message.
+$app->map('error', function (Throwable $e) use ($app) {
+    Debugger::log($e, Debugger::EXCEPTION);
+
+    try {
+        $html = $app->view()->fetch('error', ['code' => 500]);
+    } catch (Throwable $viewError) {
+        // The error page itself failed (e.g. broken view): plain fallback, still no details
+        Debugger::log($viewError, Debugger::EXCEPTION);
+        $html = '<h1>500 — Erreur interne</h1><p>Une erreur est survenue. Veuillez réessayer plus tard.</p>';
+    }
+
+    $response = $app->response();
+    $response->cache(0)->clearBody();
+    $response->status(500);
+    $response->write($html)->send();
 });
