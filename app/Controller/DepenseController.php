@@ -37,6 +37,7 @@ class DepenseController
             'nbPages' => $nbPages,
             'nbTotal' => (int) $stats['nb'],
             'total' => (float) $stats['total'],
+            'role' => $user['role'],
         ]);
     }
 
