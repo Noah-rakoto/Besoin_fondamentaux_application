@@ -44,6 +44,9 @@ $filtres = [
     'date_fin' => $date_fin,
 ];
 
+$filtreActif = $recherche !== '' || $id_category !== null || $date_debut !== '' || $date_fin !== '';
+$urlSansFiltre = $base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir]);
+
 $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $filtres) {
     $nouveauDir = ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
     $fleche = $sort === $col ? ($dir === 'asc' ? ' ▲' : ' ▼') : '';
@@ -166,8 +169,8 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
 
             <button type="submit">Filtrer</button>
 
-            <?php if ($recherche !== '' || $id_category !== null): ?>
-                <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir])) ?>">Effacer</a>
+            <?php if ($filtreActif): ?>
+                <a href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer</a>
             <?php endif; ?>
         </form>
     </div>
@@ -182,8 +185,13 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
 
     <?php if ($depenses === []): ?>
         <div class="empty">
-            <p class="muted">Vous n'avez encore aucune dépense.</p>
-            <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">Ajouter ma première dépense</a>
+            <?php if ($filtreActif): ?>
+                <p class="muted">Aucune dépense ne correspond à ces filtres.</p>
+                <a class="btn-link" href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer les filtres</a>
+            <?php else: ?>
+                <p class="muted">Vous n'avez encore aucune dépense.</p>
+                <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">Ajouter ma première dépense</a>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <p class="summary">
