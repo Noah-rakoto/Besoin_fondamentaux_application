@@ -21,6 +21,7 @@ use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use Tracy\Debugger;
+use App\Utils\Flash;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -61,6 +62,7 @@ $app->view()->set('app_env', $config->env());
 // Always ends with a slash, so in views: $base_url . "login" works under subpaths too
 $app->view()->set('base_url', $config->baseUrl());
 
+
 // ---------------------------------------------------------------------------
 // Session: native PHP sessions, used through $_SESSION
 // ---------------------------------------------------------------------------
@@ -76,6 +78,8 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
         'cookie_samesite'  => 'Lax', // cookie not sent on cross-site POSTs (CSRF)
     ]);
 }
+$flash = new Flash();
+$app->view()->set('flash', $flash);   // every view can see it
 
 // CSRF token: one per session, checked by CsrfMiddleware on every POST.
 // Views print it with partials/csrf.php.
@@ -96,6 +100,7 @@ $substitutions = [
     Engine::class => $app,
     Config::class => $config,
     SimplePdo::class => $db,
+    Flash::class => $flash,
 ];
 
 $container = $container->addRule('*', [
