@@ -8,20 +8,20 @@ use App\Model\Depense;
 use App\Model\DepenseFiltre;
 use App\Model\Categories;
 use App\Model\Util;
-use App\Model\Action;
-use App\Model\DepenseHistorique;
-use App\Model\DhDetail;
+use App\Utils\Flash;
 
 
 class DepenseController
 {
     protected Engine $app;
     protected SimplePdo $db;
+    protected Flash $flash;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Flash $flash)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->flash = $flash;
     }
 
     public function index(): void
@@ -86,49 +86,154 @@ class DepenseController
     }
 
     /**
-     * Écrit une ligne dans l'historique d'une dépense (+ une ligne de détail par champ modifié).
-     *
-     * $avant / $apres : valeurs des champs suivis (DhDetail::CHAMPS : category, amount, label, date_depense).
-     *  - creation     : $avant = [], $apres = nouvelles valeurs
-     *  - modification : $avant = valeurs en base, $apres = valeurs envoyées
-     *                   → aucune ligne écrite si rien n'a changé
-     *  - suppression / restauration : $avant = $apres = [] (aucun détail)
-     *
-     * @param array<string, scalar|null> $avant
-     * @param array<string, scalar|null> $apres
+     * GET /depense/add : formulaire vide (date du jour par défaut).
      */
-    protected function enregistrerHistorique(int $id_depense, int $id_user, string $action, array $avant = [], array $apres = []): void
+    public function showAddDepense(): void
     {
-        // Champs réellement modifiés : [champ => [ancienne, nouvelle]]
-        $changements = [];
-        foreach (DhDetail::CHAMPS as $champ) {
-            if (!array_key_exists($champ, $avant) && !array_key_exists($champ, $apres)) {
-                continue;
-            }
-            $ancienne = isset($avant[$champ]) ? (string) $avant[$champ] : null;
-            $nouvelle = isset($apres[$champ]) ? (string) $apres[$champ] : null;
-            if ($champ === 'amount' && $ancienne !== null && $nouvelle !== null && (float) $ancienne === (float) $nouvelle) {
-                continue; // "120" et "120.0" : même montant
-            }
-            if ($ancienne !== $nouvelle) {
-                $changements[$champ] = [$ancienne, $nouvelle];
-            }
-        }
+        $this->renderForm(null, ['date_depense' => date('Y-m-d')], []);
+    }
 
-        if ($action === Action::MODIFICATION && $changements === []) {
+    /**
+     * POST /depense/add : valide, crée, écrit l'historique.
+     */
+    public function addDepense(): void
+    {
+        $id_user = (int) $_SESSION['user']['id_user'];
+
+        $model = new Depense($this->db);
+        $old = $this->lireSaisie();
+
+        $errors = $model->valider($old);
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm(null, $old, $errors);
             return;
         }
 
-        $id_action = (new Action($this->db))->findIdByNom($action);
-        if ($id_action === null) {
-            throw new \InvalidArgumentException("Action d'historique inconnue : $action");
+        try {
+            $model->creer($id_user, $old);
+        } catch (\Throwable $e) {
+            $this->app->response()->status(500);
+            $this->renderForm(null, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.']);
+            return;
         }
 
-        $id_historique = (new DepenseHistorique($this->db))->create($id_depense, $id_user, $id_action);
+        $this->flash->success('Dépense ajoutée.');
+        $this->app->redirect('/depense');
+    }
 
-        $detail = new DhDetail($this->db);
-        foreach ($changements as $champ => [$ancienne, $nouvelle]) {
-            $detail->create($id_historique, $champ, $ancienne, $nouvelle);
+    /**
+     * GET /depense/@id/edit : formulaire pré-rempli.
+     * 404 si la dépense n'existe pas ou appartient à un autre utilisateur.
+     */
+    public function showEditDepense(string $id): void
+    {
+        $user = $_SESSION['user'];
+        $depense = (new Depense($this->db))->findById((int) $id, (int) $user['id_user']);
+        if ($depense === null) {
+            $this->app->notFound();
+            return;
         }
+
+        $this->renderForm($depense, $depense, []);
+    }
+
+    /**
+     * POST /depense/@id/edit : valide, enregistre, écrit l'historique.
+     */
+    public function editDepense(string $id): void
+    {
+        $user = $_SESSION['user'];
+        $id_user = (int) $user['id_user'];
+        $model = new Depense($this->db);
+
+        // Vérifier le propriétaire AVANT toute écriture
+        $depense = $model->findById((int) $id, $id_user);
+        if ($depense === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $old = $this->lireSaisie();
+
+        $errors = $model->valider($old);
+        if ($errors !== []) {
+            $this->app->response()->status(422);
+            $this->renderForm($depense, $old, $errors);
+            return;
+        }
+
+        try {
+            $model->modifier($depense, $id_user, $old);
+        } catch (\Throwable $e) {
+            $this->app->response()->status(500);
+            $this->renderForm($depense, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.']);
+            return;
+        }
+
+        $this->flash->success('Dépense modifiée.');
+        $this->app->redirect('/depense');
+    }
+
+    /**
+     * POST /depense/@id/delete : suppression définitive.
+     * 404 si la dépense n'existe pas ou appartient à un autre utilisateur.
+     */
+    public function deleteDepense(string $id): void
+    {
+        $id_user = (int) $_SESSION['user']['id_user'];
+        $model = new Depense($this->db);
+
+        if ($model->findById((int) $id, $id_user) === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        try {
+            $model->delete((int) $id, $id_user);
+        } catch (\PDOException $e) {
+            $this->flash->error('Impossible de supprimer la dépense, veuillez réessayer plus tard.');
+            $this->app->redirect('/depense');
+            return;
+        }
+
+        $this->flash->success('Dépense supprimée.');
+        $this->app->redirect('/depense');
+    }
+
+    /**
+     * Champs du formulaire envoyés en POST (trimés).
+     *
+     * @return array{id_category: string, amount: string, label: string, date_depense: string}
+     */
+    private function lireSaisie(): array
+    {
+        $data = $this->app->request()->data;
+
+        return [
+            'id_category'  => trim((string) ($data->id_category ?? '')),
+            'amount'       => trim((string) ($data->amount ?? '')),
+            'label'        => trim((string) ($data->label ?? '')),
+            'date_depense' => trim((string) ($data->date_depense ?? '')),
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>|null $depense  dépense en base (null = création)
+     * @param array<string, mixed> $old      valeurs à afficher dans les champs
+     * @param array<string, string> $errors
+     * @param array<int, array<string, mixed>>|null $categories
+     */
+    private function renderForm(?array $depense, array $old, array $errors, ?array $categories = null): void
+    {
+        $user = $_SESSION['user'];
+        $this->app->render('depense_form', [
+            'user' => $user,
+            'role' => $user['role'],
+            'depense' => $depense,
+            'old' => $old,
+            'errors' => $errors,
+            'categories' => $categories ?? (new Categories($this->db))->findAll(),
+        ]);
     }
 }
