@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controller;
 
 use flight\Engine;
@@ -28,8 +29,13 @@ class DepenseController
         $page = (int) ($this->app->request()->query['page'] ?? 1);
         $page = min(max($page, 1), $nbPages);   // ?page=-3 → 1, ?page=999 → dernière page
 
-        $depenses = $model->findPageByUser((int) $user['id_user'], $parPage, ($page - 1) * $parPage);
+        $query = $this->app->request()->query;
+        $sort = (string) ($query['sort'] ?? 'date');
+        $sort  = array_key_exists($sort, Depense::SORTABLE) ? $sort : 'date';
+        $dir   = ($query['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
+
+        $depenses = $model->findPageByUser((int) $user['id_user'], $parPage, ($page - 1) * $parPage, $sort, $dir);
         $this->app->render('depense', [
             'user' => $user,
             'depenses' => $depenses,
@@ -38,7 +44,8 @@ class DepenseController
             'nbTotal' => (int) $stats['nb'],
             'total' => (float) $stats['total'],
             'role' => $user['role'],
+            'sort' => $sort,
+            'dir'  => $dir,
         ]);
     }
-
 }

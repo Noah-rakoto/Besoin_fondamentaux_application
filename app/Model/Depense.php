@@ -18,6 +18,12 @@ class Depense
         $this->pdo = $pdo;
     }
 
+    const SORTABLE = [
+        'date'     => 'd.date_depense',
+        'label'    => 'd.label',
+        'category' => 'c.name',
+        'amount'   => 'd.amount',
+    ];
     /**
      * Expenses of one user, newest first, with the category name.
      *
@@ -89,14 +95,17 @@ class Depense
         $stmt = $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user');
         $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
     }
-    public function findPageByUser(int $id_user, int $limit, int $offset): array
+    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC'): array
     {
-        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
+        $column = self::SORTABLE[$sort] ?? 'd.date_depense';
+        $dir = strtolower($order) === 'asc' ? 'ASC' : 'DESC';
+
+        $stmt = $this->pdo->prepare("SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
                                  FROM depense d
                                  JOIN categories c ON c.id_category = d.id_category
                                  WHERE d.id_user = :id_user
-                                 ORDER BY d.date_depense DESC, d.id_depense DESC
-                                 LIMIT :limit OFFSET :offset');
+                                 ORDER BY $column $dir, d.date_depense , d.id_depense $dir
+                                 LIMIT :limit OFFSET :offset");
         $stmt->bindValue(':id_user', $id_user, PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);

@@ -1,7 +1,11 @@
 <?php
+
 /**
  * List of the logged-in user's expenses, newest first.
- *
+ * @var string $sort
+ * @var string $dir
+ * @var int $nbPages
+ * @var int $page
  * @var string $base_url
  * @var string $csp_nonce
  * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>|null $depenses
@@ -25,6 +29,14 @@ foreach ($depenses as $d) {
 $formatAmount = static function (float $amount): string {
     return number_format($amount, 2, ',', ' ');
 };
+
+$lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
+    $nouveauDir = ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
+    $fleche = $sort === $col ? ($dir === 'asc' ? ' ▲' : ' ▼') : '';
+    $url = $base_url . 'depense?' . http_build_query(['sort' => $col, 'dir' => $nouveauDir, 'page' => 1]);
+    return '<a href="' . htmlspecialchars($url) . '">' . htmlspecialchars($texte) . $fleche . '</a>';
+};
+
 ?>
 <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
     .list-header {
@@ -139,10 +151,10 @@ $formatAmount = static function (float $amount): string {
         <table class="table">
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Libellé</th>
-                    <th>Catégorie</th>
-                    <th class="num">Montant</th>
+                    <th><?= $lienTri('date', 'Date') ?></th>
+                    <th><?= $lienTri('label', 'Libellé') ?></th>
+                    <th><?= $lienTri('category', 'Catégorie') ?></th>
+                    <th class="num"><?= $lienTri('amount', 'Montant') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -166,14 +178,12 @@ $formatAmount = static function (float $amount): string {
         <?php if ($nbPages > 1): ?>
             <nav class="pagination" aria-label="Pagination">
                 <?php if ($page > 1): ?>
-                    <a href="<?= htmlspecialchars($base_url) ?>depense?page=<?= $page - 1 ?>">‹ Précédent</a>
-                <?php endif; ?>
+                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">< Précédent</a> <?php endif; ?>
 
                 <span>Page <?= $page ?> / <?= $nbPages ?></span>
 
                 <?php if ($page < $nbPages): ?>
-                    <a href="<?= htmlspecialchars($base_url) ?>depense?page=<?= $page + 1 ?>">Suivant ›</a>
-                <?php endif; ?>
+                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>
