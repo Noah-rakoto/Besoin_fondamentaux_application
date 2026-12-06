@@ -26,7 +26,11 @@ class CsrfMiddleware
         $expected = (string) ($_SESSION['csrf_token'] ?? '');
 
         if ($expected === '' || !hash_equals($expected, $sent)) {
-            $this->app->halt(403, 'Jeton CSRF invalide. Rechargez la page et réessayez.');
+            $html = $this->app->view()->fetch('error', [
+                'code' => 403,
+                'message' => 'Le formulaire a expiré. Rechargez la page et réessayez.',
+            ]);
+            $this->app->halt(403, $html);
         }
     }
 }

@@ -27,7 +27,10 @@ class AuthMiddleware
         }
 
         if ($this->role === 'admin' && ($_SESSION['user']['role'] ?? null) !== 'admin') {
-            $html = $this->app->view()->fetch('403');
+            $html = $this->app->view()->fetch('error', [
+                'code' => 403,
+                'message' => 'Cette page est réservée aux administrateurs.',
+            ]);
             $this->app->halt(403, $html);
         }
     }

@@ -22,7 +22,7 @@
 ### Retour utilisateur (à livrer en prermier, B en dépend)
 - [x] Service de messages flash (succès / erreur) , affiché dans le layout
 - [x] Messages qui ne disparaissent pas trop vite, pas seulement signalés par la couleur (icône / texte)
-- [ ] Page d'erreur générique : jamais d'erreur technique affichée telle quelle
+- [x] Page d'erreur générique : jamais d'erreur technique affichée telle quelle
 
 ### Authentification (besoin 1)
 - [x] AuthMiddleware
