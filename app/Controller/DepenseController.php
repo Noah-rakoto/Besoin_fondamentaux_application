@@ -8,6 +8,9 @@ use App\Model\Depense;
 use App\Model\DepenseFiltre;
 use App\Model\Categories;
 use App\Model\Util;
+use App\Model\Action;
+use App\Model\DepenseHistorique;
+use App\Model\DhDetail;
 
 
 class DepenseController
@@ -80,5 +83,52 @@ class DepenseController
             'date_debut' => $date_debut,
             'date_fin' => $date_fin,
         ]);
+    }
+
+    /**
+     * Écrit une ligne dans l'historique d'une dépense (+ une ligne de détail par champ modifié).
+     *
+     * $avant / $apres : valeurs des champs suivis (DhDetail::CHAMPS : category, amount, label, date_depense).
+     *  - creation     : $avant = [], $apres = nouvelles valeurs
+     *  - modification : $avant = valeurs en base, $apres = valeurs envoyées
+     *                   → aucune ligne écrite si rien n'a changé
+     *  - suppression / restauration : $avant = $apres = [] (aucun détail)
+     *
+     * @param array<string, scalar|null> $avant
+     * @param array<string, scalar|null> $apres
+     */
+    protected function enregistrerHistorique(int $id_depense, int $id_user, string $action, array $avant = [], array $apres = []): void
+    {
+        // Champs réellement modifiés : [champ => [ancienne, nouvelle]]
+        $changements = [];
+        foreach (DhDetail::CHAMPS as $champ) {
+            if (!array_key_exists($champ, $avant) && !array_key_exists($champ, $apres)) {
+                continue;
+            }
+            $ancienne = isset($avant[$champ]) ? (string) $avant[$champ] : null;
+            $nouvelle = isset($apres[$champ]) ? (string) $apres[$champ] : null;
+            if ($champ === 'amount' && $ancienne !== null && $nouvelle !== null && (float) $ancienne === (float) $nouvelle) {
+                continue; // "120" et "120.0" : même montant
+            }
+            if ($ancienne !== $nouvelle) {
+                $changements[$champ] = [$ancienne, $nouvelle];
+            }
+        }
+
+        if ($action === Action::MODIFICATION && $changements === []) {
+            return;
+        }
+
+        $id_action = (new Action($this->db))->findIdByNom($action);
+        if ($id_action === null) {
+            throw new \InvalidArgumentException("Action d'historique inconnue : $action");
+        }
+
+        $id_historique = (new DepenseHistorique($this->db))->create($id_depense, $id_user, $id_action);
+
+        $detail = new DhDetail($this->db);
+        foreach ($changements as $champ => [$ancienne, $nouvelle]) {
+            $detail->create($id_historique, $champ, $ancienne, $nouvelle);
+        }
     }
 }

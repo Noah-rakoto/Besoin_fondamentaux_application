@@ -60,7 +60,10 @@ class Depense
         return $depense === false ? null : $depense;
     }
 
-    public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense): void
+    /**
+     * @return int id_depense créé
+     */
+    public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense): int
     {
         $now = date('Y-m-d H:i:s');
         $stmt = $this->pdo->prepare('INSERT INTO depense (id_user, id_category, amount, label, date_depense, created_at, updated_at)
@@ -74,6 +77,8 @@ class Depense
             ':created_at' => $now,
             ':updated_at' => $now,
         ]);
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     public function update(int $id_depense, int $id_user, int $id_category, float $amount, string $label, string $date_depense): void
