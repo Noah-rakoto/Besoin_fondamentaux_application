@@ -61,6 +61,122 @@ class Depense
     }
 
     /**
+     * Valide une saisie de dépense (création ou modification).
+     *
+     * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie  valeurs trimées
+     * @return array<string, string>  messages par champ (vide = tout est valide)
+     */
+    public function valider(array $saisie): array
+    {
+        $errors = [];
+
+        if ($saisie['label'] === '') {
+            $errors['label'] = 'Le libellé est obligatoire.';
+        } elseif (mb_strlen($saisie['label']) > 255) {
+            $errors['label'] = 'Le libellé ne doit pas dépasser 255 caractères.';
+        }
+
+        if ($saisie['amount'] === '' || !is_numeric($saisie['amount'])) {
+            $errors['amount'] = 'Le montant doit être un nombre.';
+        } elseif ((float) $saisie['amount'] < 0) {
+            $errors['amount'] = 'Le montant doit être positif ou nul.';
+        }
+
+        if (!Util::estDate($saisie['date_depense'])) {
+            $errors['date_depense'] = 'La date est invalide.';
+        }
+
+        if ((new Categories($this->pdo))->findById((int) $saisie['id_category']) === null) {
+            $errors['id_category'] = 'Choisissez une catégorie existante.';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Crée une dépense ET sa ligne « creation » dans l'historique (les deux ou rien).
+     * La saisie doit avoir été validée avec valider().
+     *
+     * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie
+     * @return int id_depense créé
+     */
+    public function creer(int $id_user, array $saisie): int
+    {
+        $apres = $this->valeursSuivies($saisie);
+
+        $this->pdo->beginTransaction();
+        try {
+            $id_depense = $this->create(
+                $id_user,
+                (int) $saisie['id_category'],
+                (float) $saisie['amount'],
+                $saisie['label'],
+                $saisie['date_depense']
+            );
+            (new DepenseHistorique($this->pdo))->enregistrer($id_depense, $id_user, Action::CREATION, [], $apres);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        return $id_depense;
+    }
+
+    /**
+     * Modifie une dépense ET écrit les champs changés dans l'historique (les deux ou rien).
+     * La saisie doit avoir été validée avec valider().
+     *
+     * @param array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string} $depense  dépense actuelle (findById)
+     * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie
+     */
+    public function modifier(array $depense, int $id_user, array $saisie): void
+    {
+        $avant = [
+            'category'     => $depense['category'],
+            'amount'       => $depense['amount'],
+            'label'        => $depense['label'],
+            'date_depense' => $depense['date_depense'],
+        ];
+        $apres = $this->valeursSuivies($saisie);
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->update(
+                (int) $depense['id_depense'],
+                $id_user,
+                (int) $saisie['id_category'],
+                (float) $saisie['amount'],
+                $saisie['label'],
+                $saisie['date_depense']
+            );
+            (new DepenseHistorique($this->pdo))->enregistrer((int) $depense['id_depense'], $id_user, Action::MODIFICATION, $avant, $apres);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Valeurs d'une saisie telles qu'on les écrit dans l'historique (catégorie par son nom).
+     *
+     * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie
+     * @return array{category: string|null, amount: float, label: string, date_depense: string}
+     */
+    private function valeursSuivies(array $saisie): array
+    {
+        $categorie = (new Categories($this->pdo))->findById((int) $saisie['id_category']);
+
+        return [
+            'category'     => $categorie['name'] ?? null,
+            'amount'       => (float) $saisie['amount'],
+            'label'        => $saisie['label'],
+            'date_depense' => $saisie['date_depense'],
+        ];
+    }
+
+    /**
      * @return int id_depense créé
      */
     public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense): int
