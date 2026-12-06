@@ -79,7 +79,7 @@
 - [x] Recherche sur le libellé
 - [x] Filtres : catégorie, période (du / au)
 - [ ] Filtres, tri et page gardés dans l'URL (conservés au retour)
-- [ ] État « liste vide » (tester avec Carol)
+- [x] État « liste vide » (tester avec Carol)
 - [ ] Total des dépenses affichées
 
 ### Détail (besoin 5)
