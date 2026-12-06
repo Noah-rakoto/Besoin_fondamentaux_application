@@ -66,10 +66,10 @@ $router->group('', function (Router $router) {
     $router->group('/depense', function (Router $router) {
         $router->get('', [DepenseController::class, 'index']);
         $router->get('/add', [DepenseController::class, 'showAddDepense']);
-        // $router->post('/add', [DepenseController::class, 'addDepense']);
-        // $router->get('/@id/edit', [DepenseController::class, 'showEditDepense']);
-        // $router->post('/@id/edit', [DepenseController::class, 'editDepense']);
-        // $router->post('/@id/delete', [DepenseController::class, 'deleteDepense']);
+        $router->post('/add', [DepenseController::class, 'addDepense']);
+        $router->get('/@id:[0-9]+/edit', [DepenseController::class, 'showEditDepense']);
+        $router->post('/@id:[0-9]+/edit', [DepenseController::class, 'editDepense']);
+        $router->post('/@id:[0-9]+/delete', [DepenseController::class, 'deleteDepense']);
     }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
