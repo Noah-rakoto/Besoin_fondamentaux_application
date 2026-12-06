@@ -76,7 +76,7 @@
 - [x] Tableau : date, libellé, catégorie, montant
 - [x] Pagination en SQL (`LIMIT` / `OFFSET`), jamais tout charger
 - [x] Tri par colonne en SQL (pas seulement sur la page courante), colonnes autorisées en liste blanche
-- [ ] Recherche sur le libellé
+- [x] Recherche sur le libellé
 - [ ] Filtres : catégorie, période (du / au)
 - [ ] Filtres, tri et page gardés dans l'URL (conservés au retour)
 - [ ] État « liste vide » (tester avec Carol)
