@@ -163,6 +163,19 @@ $formatAmount = static function (float $amount): string {
                 </tr>
             </tfoot>
         </table>
+        <?php if ($nbPages > 1): ?>
+            <nav class="pagination" aria-label="Pagination">
+                <?php if ($page > 1): ?>
+                    <a href="<?= htmlspecialchars($base_url) ?>depense?page=<?= $page - 1 ?>">‹ Précédent</a>
+                <?php endif; ?>
+
+                <span>Page <?= $page ?> / <?= $nbPages ?></span>
+
+                <?php if ($page < $nbPages): ?>
+                    <a href="<?= htmlspecialchars($base_url) ?>depense?page=<?= $page + 1 ?>">Suivant ›</a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </div>
 <?php include __DIR__ . '/partials/footer.php'; ?>
