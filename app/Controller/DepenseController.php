@@ -34,8 +34,9 @@ class DepenseController
         $sort  = array_key_exists($sort, Depense::SORTABLE) ? $sort : 'date';
         $dir   = ($query['dir'] ?? 'desc') === 'asc' ? 'asc' : 'desc';
 
+        $recherche = $query['recherche'] ?? '';
 
-        $depenses = $model->findPageByUser((int) $user['id_user'], $parPage, ($page - 1) * $parPage, $sort, $dir);
+        $depenses = $model->findPageByUser((int) $user['id_user'], $parPage, ($page - 1) * $parPage, $sort, $dir, $recherche);
         $this->app->render('depense', [
             'user' => $user,
             'depenses' => $depenses,
@@ -46,6 +47,7 @@ class DepenseController
             'role' => $user['role'],
             'sort' => $sort,
             'dir'  => $dir,
+            'recherche' => $recherche
         ]);
     }
 }
