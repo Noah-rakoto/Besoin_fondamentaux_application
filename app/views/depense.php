@@ -2,6 +2,7 @@
 
 /**
  * List of the logged-in user's expenses, newest first.
+ * @var string $recherche
  * @var string $sort
  * @var string $dir
  * @var int $nbPages
@@ -128,6 +129,21 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
     <div class="list-header">
         <h1>Mes dépenses</h1>
         <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">+ Ajouter une dépense</a>
+
+        <form method="get" action="<?= htmlspecialchars($base_url) ?>depense" class="search">
+            <input type="search" name="recherche"
+                value="<?= htmlspecialchars($recherche) ?>"
+                placeholder="Rechercher un label...">
+
+            <input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>">
+            <input type="hidden" name="dir" value="<?= htmlspecialchars($dir) ?>">
+
+            <button type="submit">Rechercher</button>
+
+            <?php if ($recherche !== ''): ?>
+                <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir])) ?>">Effacer</a>
+            <?php endif; ?>
+        </form>
     </div>
 
     <?php if (!empty($success)): ?>
@@ -178,12 +194,13 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
         <?php if ($nbPages > 1): ?>
             <nav class="pagination" aria-label="Pagination">
                 <?php if ($page > 1): ?>
-                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">< Précédent</a> <?php endif; ?>
+                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
+                        < Précédent</a> <?php endif; ?>
 
-                <span>Page <?= $page ?> / <?= $nbPages ?></span>
+                        <span>Page <?= $page ?> / <?= $nbPages ?></span>
 
-                <?php if ($page < $nbPages): ?>
-                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
+                        <?php if ($page < $nbPages): ?>
+                            <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>
