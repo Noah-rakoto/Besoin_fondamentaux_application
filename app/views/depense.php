@@ -205,6 +205,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                     <th><?= $lienTri('label', 'Libellé') ?></th>
                     <th><?= $lienTri('category', 'Catégorie') ?></th>
                     <th class="num"><?= $lienTri('amount', 'Montant') ?></th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -215,6 +216,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                         <td><?= htmlspecialchars($d['label']) ?></td>
                         <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
                         <td class="num"><?= $formatAmount((float) $d['amount']) ?></td>
+                        <td><a href="<?= htmlspecialchars($base_url) ?>depense/<?= (int) $d['id_depense'] ?>/edit">Modifier</a></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -222,6 +224,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                 <tr>
                     <td colspan="3">Total</td>
                     <td class="num"><?= $formatAmount($total) ?></td>
+                    <td></td>
                 </tr>
             </tfoot>
         </table>
