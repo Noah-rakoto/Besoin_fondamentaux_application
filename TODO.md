@@ -84,20 +84,20 @@
 
 ### Détail (besoin 5)
 - [x] Dépense + catégorie en **une** requête (jointure, pas de N+1)
-- [ ] 404 si l'id n'existe pas **ou** appartient à un autre utilisateur (tester Bob → dépense d'Alice)
+- [x] 404 si l'id n'existe pas **ou** appartient à un autre utilisateur (tester Bob → dépense d'Alice)
 - [x] Historique des modifications (`depense_historique`)
 - [ ] Boutons modifier / supprimer, lien retour vers la liste (avec ses filtres)
 
 ### Formulaire (besoin 6)
-- [ ] Création et modification (même vue PHP)
-- [ ] Champs typés : montant (`number`), date (`date`), catégorie (liste déroulante)
-- [ ] Validation **serveur** : montant ≥ 0, date valide, catégorie existante, libellé non vide
-- [ ] Messages d'erreur précis par champ
-- [ ] Saisie conservée après une erreur
-- [ ] Valeur par défaut : date du jour
-- [ ] Anti double envoi (redirection après `POST`, bouton désactivé)
+- [x] Création et modification (même vue PHP)
+- [x] Champs typés : montant (`number`), date (`date`), catégorie (liste déroulante)
+- [x] Validation **serveur** : montant ≥ 0, date valide, catégorie existante, libellé non vide
+- [x] Messages d'erreur précis par champ
+- [x] Saisie conservée après une erreur
+- [x] Valeur par défaut : date du jour
+- [x] Anti double envoi (redirection après `POST`, bouton désactivé)
 - [ ] Bouton Annuler
-- [ ] Écrire une ligne dans l'historique à chaque création / modification
+- [x] Écrire une ligne dans l'historique à chaque création / modification
 
 ### Suppression (besoin 7)
 - [ ] Confirmation avant suppression
