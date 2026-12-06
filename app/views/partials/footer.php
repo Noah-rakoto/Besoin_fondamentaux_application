@@ -13,6 +13,16 @@
         });
         alert.appendChild(button);
     });
+
+    // Anti double envoi : on désactive le bouton dès que le formulaire part.
+    document.querySelectorAll('form[method="post"]').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Envoi…';
+            });
+        });
+    });
 </script>
 </body>
 </html>
