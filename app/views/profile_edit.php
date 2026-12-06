@@ -19,11 +19,11 @@ $errors = $errors ?? [];
     <h1>Modifier mon profil</h1>
 
     <?php if (!empty($success)): ?>
-        <p class="alert success" role="status">✔ <?= htmlspecialchars($success) ?></p>
+        <p class="alert success" role="status"><span aria-hidden="true">✔</span> <strong>Succès :</strong> <?= htmlspecialchars($success) ?></p>
     <?php endif; ?>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>profile/edit" novalidate>
@@ -33,7 +33,7 @@ $errors = $errors ?? [];
             <input type="text" id="nom" name="nom" required maxlength="100" autocomplete="name"
                    value="<?= htmlspecialchars($user['nom']) ?>">
             <?php if (isset($errors['nom'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['nom']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['nom']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -42,7 +42,7 @@ $errors = $errors ?? [];
             <input type="email" id="email" name="email" required autocomplete="email"
                    value="<?= htmlspecialchars($user['email']) ?>">
             <?php if (isset($errors['email'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['email']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['email']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -51,7 +51,7 @@ $errors = $errors ?? [];
             <input type="password" id="current_password" name="current_password" autocomplete="current-password">
             <p class="hint">Obligatoire seulement si vous changez votre e-mail.</p>
             <?php if (isset($errors['current_password'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['current_password']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['current_password']) ?></p>
             <?php endif; ?>
         </div>
 

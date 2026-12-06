@@ -100,6 +100,29 @@ $currentUser = $_SESSION['user'] ?? null;
             border-radius: 6px;
             margin-bottom: 1rem;
             border: 1px solid currentColor;
+            display: flex;
+            gap: 0.4rem;
+            align-items: baseline;
+        }
+        .alert .alert-close {
+            margin-left: auto;
+            padding: 0 0.4rem;
+            background: transparent;
+            color: inherit;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+        /* Text read by screen readers only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
     </style>
 </head>
@@ -128,9 +151,10 @@ $currentUser = $_SESSION['user'] ?? null;
     </header>
     <main>
 <?php foreach ($flash->consume() as $f): ?>
-    <div class="alert <?= $f['type'] === 'success' ? 'success' : 'error' ?>"
-         role="<?= $f['type'] === 'success' ? 'status' : 'alert' ?>">
-        <?= $f['type'] === 'success' ? '✔' : '✖' ?>
+    <?php $isSuccess = $f['type'] === 'success'; ?>
+    <p class="alert <?= $isSuccess ? 'success' : 'error' ?>" role="<?= $isSuccess ? 'status' : 'alert' ?>">
+        <span aria-hidden="true"><?= $isSuccess ? '✔' : '⚠' ?></span>
+        <strong><?= $isSuccess ? 'Succès :' : 'Erreur :' ?></strong>
         <?= htmlspecialchars($f['message']) ?>
-    </div>
+    </p>
 <?php endforeach; ?>

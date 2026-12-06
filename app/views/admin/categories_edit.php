@@ -20,7 +20,7 @@ $old    = $old ?? [];
     <h1>Modifier la catégorie « <?= htmlspecialchars($category['name']) ?> »</h1>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>admin/categories/<?= (int) $category['id_category'] ?>/edit" novalidate>
@@ -30,7 +30,7 @@ $old    = $old ?? [];
             <input type="text" id="name" name="name" required maxlength="100"
                    value="<?= htmlspecialchars($old['name'] ?? '') ?>">
             <?php if (isset($errors['name'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['name']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['name']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -39,7 +39,7 @@ $old    = $old ?? [];
             <input type="text" id="description" name="description" maxlength="255"
                    value="<?= htmlspecialchars($old['description'] ?? '') ?>">
             <?php if (isset($errors['description'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['description']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['description']) ?></p>
             <?php endif; ?>
         </div>
 

@@ -116,11 +116,11 @@ $errors = $errors ?? [];
     </div>
 
     <?php if (!empty($success)): ?>
-        <p class="alert success" role="status">✔ <?= htmlspecialchars($success) ?></p>
+        <p class="alert success" role="status"><span aria-hidden="true">✔</span> <strong>Succès :</strong> <?= htmlspecialchars($success) ?></p>
     <?php endif; ?>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
     <?php if ($categories === []): ?>
@@ -165,5 +165,4 @@ $errors = $errors ?? [];
         });
     });
 </script>
-<?php include __DIR__ . '/../partials/footer.php'; ?>
 <?php include __DIR__ . '/../partials/footer.php'; ?>

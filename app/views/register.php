@@ -19,7 +19,7 @@ $fieldError = function (string $field) use ($errors): string {
     if (!isset($errors[$field])) {
         return '';
     }
-    return '<p class="error" id="' . $field . '-error">⚠ ' . htmlspecialchars($errors[$field]) . '</p>';
+    return '<p class="error" id="' . $field . '-error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> ' . htmlspecialchars($errors[$field]) . '</p>';
 };
 
 /**
@@ -35,9 +35,9 @@ $invalid = function (string $field) use ($errors): string {
     <h1>Créer un compte</h1>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php elseif ($errors !== []): ?>
-        <p class="alert error" role="alert">⚠ Le formulaire contient des erreurs, veuillez corriger les champs indiqués.</p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> Le formulaire contient des erreurs, veuillez corriger les champs indiqués.</p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>register" novalidate>

@@ -14,11 +14,11 @@ include __DIR__ . '/partials/header.php';
     <h1>Connexion</h1>
 
     <?php if (!empty($registered)): ?>
-        <p class="alert success" role="status">✔ Compte créé, vous pouvez vous connecter.</p>
+        <p class="alert success" role="status"><span aria-hidden="true">✔</span> <strong>Succès :</strong> Compte créé, vous pouvez vous connecter.</p>
     <?php endif; ?>
 
     <?php if (!empty($error)): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($error) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($error) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>login" novalidate>

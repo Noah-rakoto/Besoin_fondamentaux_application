@@ -18,11 +18,11 @@ $errors = $errors ?? [];
     <h1>Changer mon mot de passe</h1>
 
     <?php if (!empty($success)): ?>
-        <p class="alert success" role="status">✔ <?= htmlspecialchars($success) ?></p>
+        <p class="alert success" role="status"><span aria-hidden="true">✔</span> <strong>Succès :</strong> <?= htmlspecialchars($success) ?></p>
     <?php endif; ?>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url) ?>profile/change-password" novalidate>
@@ -31,7 +31,7 @@ $errors = $errors ?? [];
             <label for="old_password">Ancien mot de passe</label>
             <input type="password" id="old_password" name="old_password" required autocomplete="current-password">
             <?php if (isset($errors['old_password'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['old_password']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['old_password']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -40,7 +40,7 @@ $errors = $errors ?? [];
             <input type="password" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
             <p class="hint">Au moins 8 caractères.</p>
             <?php if (isset($errors['new_password'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['new_password']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['new_password']) ?></p>
             <?php endif; ?>
         </div>
 
@@ -48,7 +48,7 @@ $errors = $errors ?? [];
             <label for="new_password_confirm">Confirmer le nouveau mot de passe</label>
             <input type="password" id="new_password_confirm" name="new_password_confirm" required autocomplete="new-password">
             <?php if (isset($errors['new_password_confirm'])): ?>
-                <p class="error">⚠ <?= htmlspecialchars($errors['new_password_confirm']) ?></p>
+                <p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> <?= htmlspecialchars($errors['new_password_confirm']) ?></p>
             <?php endif; ?>
         </div>
 
