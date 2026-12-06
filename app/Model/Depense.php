@@ -95,18 +95,28 @@ class Depense
         $stmt = $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user');
         $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
     }
-    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC'): array
+    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC', string $recherche = ''): array
     {
         $column = self::SORTABLE[$sort] ?? 'd.date_depense';
         $dir = strtolower($order) === 'asc' ? 'ASC' : 'DESC';
 
+        $where = '';
+        if ($recherche !== '') {
+            $recherche = strtolower($recherche);
+            $where = 'AND d.label LIKE :q';
+        }
+
+
         $stmt = $this->pdo->prepare("SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
                                  FROM depense d
                                  JOIN categories c ON c.id_category = d.id_category
-                                 WHERE d.id_user = :id_user
+                                 WHERE d.id_user = :id_user $where
                                  ORDER BY $column $dir, d.date_depense , d.id_depense $dir
                                  LIMIT :limit OFFSET :offset");
         $stmt->bindValue(':id_user', $id_user, PDO::PARAM_INT);
+        if ($recherche !== '') {
+            $stmt->bindValue(':q', '%' . $recherche . '%', PDO::PARAM_STR);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
