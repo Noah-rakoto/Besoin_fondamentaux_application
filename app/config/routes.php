@@ -11,6 +11,7 @@
 use App\Controller\AdminController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
+use App\Controller\DepenseController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
 use App\Middleware\AdminMiddleware;
@@ -59,6 +60,15 @@ $router->group('', function (Router $router) {
         $router->post('/categories/@id/edit', [AdminController::class, 'updateCategories']);
 
     }, [AdminMiddleware::class]);
+
+    $router->group('/depense', function (Router $router) {
+        $router->get('', [DepenseController::class, 'index']);
+        $router->get('/add', [DepenseController::class, 'showAddDepense']);
+        // $router->post('/add', [DepenseController::class, 'addDepense']);
+        // $router->get('/@id/edit', [DepenseController::class, 'showEditDepense']);
+        // $router->post('/@id/edit', [DepenseController::class, 'editDepense']);
+        // $router->post('/@id/delete', [DepenseController::class, 'deleteDepense']);
+    }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
 // 404 page

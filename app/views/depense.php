@@ -1,0 +1,168 @@
+<?php
+/**
+ * List of the logged-in user's expenses, newest first.
+ *
+ * @var string $base_url
+ * @var string $csp_nonce
+ * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>|null $depenses
+ * @var string|null $success  message after an add / edit / delete
+ * @var string|null $error    message when something went wrong
+ */
+$title = 'Mes dépenses';
+include __DIR__ . '/partials/header.php';
+include __DIR__ . '/partials/sidebar.php';
+$breadcrumb = ['Mes dépenses' => null];
+include __DIR__ . '/partials/breadcrumb.php';
+
+$depenses = $depenses ?? [];
+
+$total = 0.0;
+foreach ($depenses as $d) {
+    $total += (float) $d['amount'];
+}
+
+/** Format an amount as "1 234,50". */
+$formatAmount = static function (float $amount): string {
+    return number_format($amount, 2, ',', ' ');
+};
+?>
+<style nonce="<?= htmlspecialchars($csp_nonce) ?>">
+    .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .list-header h1 {
+        margin: 0;
+    }
+
+    .btn-link {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .btn-link:hover {
+        text-decoration: none;
+        filter: brightness(1.1);
+    }
+
+    .summary {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+    }
+
+    .summary strong {
+        color: var(--text);
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+
+    .table th,
+    .table td {
+        padding: 0.65rem 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table th {
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(61, 139, 253, 0.06);
+    }
+
+    .table .num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .table tfoot td {
+        font-weight: 600;
+        border-bottom: none;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    .empty {
+        text-align: center;
+        padding: 2rem 1rem;
+    }
+</style>
+
+<div class="card">
+    <div class="list-header">
+        <h1>Mes dépenses</h1>
+        <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">+ Ajouter une dépense</a>
+    </div>
+
+    <?php if (!empty($success)): ?>
+        <p class="alert success" role="status">✔ <?= htmlspecialchars($success) ?></p>
+    <?php endif; ?>
+
+    <?php if (!empty($error)): ?>
+        <p class="alert error" role="alert">⚠ <?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
+
+    <?php if ($depenses === []): ?>
+        <div class="empty">
+            <p class="muted">Vous n'avez encore aucune dépense.</p>
+            <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">Ajouter ma première dépense</a>
+        </div>
+    <?php else: ?>
+        <p class="summary">
+            <?= count($depenses) ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
+        </p>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Libellé</th>
+                    <th>Catégorie</th>
+                    <th class="num">Montant</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($depenses as $d): ?>
+                    <?php $time = strtotime($d['date_depense']); ?>
+                    <tr>
+                        <td><?= htmlspecialchars($time !== false ? date('d/m/Y', $time) : $d['date_depense']) ?></td>
+                        <td><?= htmlspecialchars($d['label']) ?></td>
+                        <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
+                        <td class="num"><?= $formatAmount((float) $d['amount']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3">Total</td>
+                    <td class="num"><?= $formatAmount($total) ?></td>
+                </tr>
+            </tfoot>
+        </table>
+    <?php endif; ?>
+</div>
+<?php include __DIR__ . '/partials/footer.php'; ?>

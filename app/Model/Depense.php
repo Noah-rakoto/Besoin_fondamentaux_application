@@ -53,17 +53,17 @@ class Depense
 
     public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense): void
     {
-        $now  = date('Y-m-d H:i:s');
+        $now = date('Y-m-d H:i:s');
         $stmt = $this->pdo->prepare('INSERT INTO depense (id_user, id_category, amount, label, date_depense, created_at, updated_at)
                                      VALUES (:id_user, :id_category, :amount, :label, :date_depense, :created_at, :updated_at)');
         $stmt->execute([
-            ':id_user'      => $id_user,
-            ':id_category'  => $id_category,
-            ':amount'       => $amount,
-            ':label'        => $label,
+            ':id_user' => $id_user,
+            ':id_category' => $id_category,
+            ':amount' => $amount,
+            ':label' => $label,
             ':date_depense' => $date_depense,
-            ':created_at'   => $now,
-            ':updated_at'   => $now,
+            ':created_at' => $now,
+            ':updated_at' => $now,
         ]);
     }
 
@@ -74,13 +74,13 @@ class Depense
                                          date_depense = :date_depense, updated_at = :updated_at
                                      WHERE id_depense = :id AND id_user = :id_user');
         $stmt->execute([
-            ':id_category'  => $id_category,
-            ':amount'       => $amount,
-            ':label'        => $label,
+            ':id_category' => $id_category,
+            ':amount' => $amount,
+            ':label' => $label,
             ':date_depense' => $date_depense,
-            ':updated_at'   => date('Y-m-d H:i:s'),
-            ':id'           => $id_depense,
-            ':id_user'      => $id_user,
+            ':updated_at' => date('Y-m-d H:i:s'),
+            ':id' => $id_depense,
+            ':id_user' => $id_user,
         ]);
     }
 

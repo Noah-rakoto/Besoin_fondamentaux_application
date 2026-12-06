@@ -59,6 +59,7 @@
     <nav>
         <a href="<?= htmlspecialchars($base_url) ?>">Accueil</a>
         <a href="<?= htmlspecialchars($base_url) ?>profile">Profile</a>
+        <a href="<?= htmlspecialchars($base_url)?>depense">Dépenses</a>
 
         <?php if (($role ?? null) === 'admin'): ?>
             <p class="sidebar-title">Administration</p>
