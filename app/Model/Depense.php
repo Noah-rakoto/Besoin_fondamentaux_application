@@ -95,27 +95,27 @@ class Depense
         $stmt = $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user');
         $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
     }
-    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC', string $recherche = ''): array
+    /**
+     * Une page des dépenses de l'utilisateur, triée et filtrée.
+     *
+     * @return array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>
+     */
+    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC', string $recherche = '', ?int $id_category = null): array
     {
         $column = self::SORTABLE[$sort] ?? 'd.date_depense';
         $dir = strtolower($order) === 'asc' ? 'ASC' : 'DESC';
 
-        $where = '';
-        if ($recherche !== '') {
-            $recherche = strtolower($recherche);
-            $where = 'AND d.label LIKE :q';
-        }
-
+        [$where, $params] = $this->filtres($recherche, $id_category);
 
         $stmt = $this->pdo->prepare("SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
                                  FROM depense d
                                  JOIN categories c ON c.id_category = d.id_category
                                  WHERE d.id_user = :id_user $where
-                                 ORDER BY $column $dir, d.date_depense , d.id_depense $dir
+                                 ORDER BY $column $dir, d.id_depense $dir
                                  LIMIT :limit OFFSET :offset");
         $stmt->bindValue(':id_user', $id_user, PDO::PARAM_INT);
-        if ($recherche !== '') {
-            $stmt->bindValue(':q', '%' . $recherche . '%', PDO::PARAM_STR);
+        foreach ($params as $name => $value) {
+            $stmt->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -123,12 +123,43 @@ class Depense
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Nombre total + somme totale, pour savoir combien de pages il y a. */
-    public function statsByUser(int $id_user): array
+    /**
+     * @return array{nb: int, total: float}
+     */
+    public function statsByUser(int $id_user, string $recherche = '', ?int $id_category = null): array
     {
-        $stmt = $this->pdo->prepare('SELECT COUNT(*) AS nb, COALESCE(SUM(amount), 0) AS total
-                                 FROM depense WHERE id_user = :id_user');
-        $stmt->execute([':id_user' => $id_user]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        [$where, $params] = $this->filtres($recherche, $id_category);
+
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) AS nb, COALESCE(SUM(d.amount), 0) AS total
+                                 FROM depense d
+                                 WHERE d.id_user = :id_user $where");
+        $stmt->bindValue(':id_user', $id_user, PDO::PARAM_INT);
+        foreach ($params as $name => $value) {
+            $stmt->bindValue($name, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return ['nb' => (int) $row['nb'], 'total' => (float) $row['total']];
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, int|string>}
+     */
+    private function filtres(string $recherche, ?int $id_category): array
+    {
+        $where = '';
+        $params = [];
+
+        if ($recherche !== '') {
+            $where .= ' AND d.label LIKE :q';
+            $params[':q'] = '%' . $recherche . '%';
+        }
+        if ($id_category !== null) {
+            $where .= ' AND d.id_category = :id_category';
+            $params[':id_category'] = $id_category;
+        }
+
+        return [$where, $params];
     }
 }
