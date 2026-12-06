@@ -2,6 +2,8 @@
 
 /**
  * List of the logged-in user's expenses, newest first.
+ * @var array<int, array{id_category: int, name: string}> $categories
+ * @var int|null $id_category  catégorie filtrée (null = toutes)
  * @var string $recherche
  * @var string $sort
  * @var string $dir
@@ -31,10 +33,14 @@ $formatAmount = static function (float $amount): string {
     return number_format($amount, 2, ',', ' ');
 };
 
-$lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
+// Filtres actuels, à remettre dans chaque lien pour ne pas les perdre.
+// http_build_query ignore les valeurs null (pas de "categorie=" si aucune catégorie).
+$filtres = ['recherche' => $recherche, 'categorie' => $id_category];
+
+$lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $filtres) {
     $nouveauDir = ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
     $fleche = $sort === $col ? ($dir === 'asc' ? ' ▲' : ' ▼') : '';
-    $url = $base_url . 'depense?' . http_build_query(['sort' => $col, 'dir' => $nouveauDir, 'page' => 1]);
+    $url = $base_url . 'depense?' . http_build_query($filtres + ['sort' => $col, 'dir' => $nouveauDir, 'page' => 1]);
     return '<a href="' . htmlspecialchars($url) . '">' . htmlspecialchars($texte) . $fleche . '</a>';
 };
 
@@ -135,12 +141,22 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
                 value="<?= htmlspecialchars($recherche) ?>"
                 placeholder="Rechercher un label...">
 
+            <select name="categorie" aria-label="Catégorie">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int) $cat['id_category'] ?>"
+                        <?= (int) $cat['id_category'] === $id_category ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($cat['name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
             <input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>">
             <input type="hidden" name="dir" value="<?= htmlspecialchars($dir) ?>">
 
-            <button type="submit">Rechercher</button>
+            <button type="submit">Filtrer</button>
 
-            <?php if ($recherche !== ''): ?>
+            <?php if ($recherche !== '' || $id_category !== null): ?>
                 <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir])) ?>">Effacer</a>
             <?php endif; ?>
         </form>
@@ -194,13 +210,13 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir) {
         <?php if ($nbPages > 1): ?>
             <nav class="pagination" aria-label="Pagination">
                 <?php if ($page > 1): ?>
-                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
+                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
                         < Précédent</a> <?php endif; ?>
 
                         <span>Page <?= $page ?> / <?= $nbPages ?></span>
 
                         <?php if ($page < $nbPages): ?>
-                            <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
+                            <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>
