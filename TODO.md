@@ -80,7 +80,7 @@
 - [x] Filtres : catégorie, période (du / au)
 - [ ] Filtres, tri et page gardés dans l'URL (conservés au retour)
 - [x] État « liste vide » (tester avec Carol)
-- [ ] Total des dépenses affichées
+- [x] Total des dépenses affichées
 
 ### Détail (besoin 5)
 - [ ] Dépense + catégorie en **une** requête (jointure, pas de N+1)
