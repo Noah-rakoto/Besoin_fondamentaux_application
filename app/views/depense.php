@@ -2,6 +2,8 @@
 
 /**
  * List of the logged-in user's expenses, newest first.
+ * @var string $date_fin
+ * @var string $date_debut
  * @var array<int, array{id_category: int, name: string}> $categories
  * @var int|null $id_category  catégorie filtrée (null = toutes)
  * @var string $recherche
@@ -35,7 +37,12 @@ $formatAmount = static function (float $amount): string {
 
 // Filtres actuels, à remettre dans chaque lien pour ne pas les perdre.
 // http_build_query ignore les valeurs null (pas de "categorie=" si aucune catégorie).
-$filtres = ['recherche' => $recherche, 'categorie' => $id_category];
+$filtres = [
+    'recherche' => $recherche,
+    'categorie' => $id_category,
+    'date_debut' => $date_debut,
+    'date_fin' => $date_fin,
+];
 
 $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $filtres) {
     $nouveauDir = ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
@@ -150,6 +157,9 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                     </option>
                 <?php endforeach; ?>
             </select>
+
+            <input type="date" name="date_debut" value="<?= htmlspecialchars($date_debut) ?>">
+            <input type="date" name="date_fin" value="<?= htmlspecialchars($date_fin) ?>">
 
             <input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>">
             <input type="hidden" name="dir" value="<?= htmlspecialchars($dir) ?>">
