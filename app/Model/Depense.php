@@ -89,4 +89,27 @@ class Depense
         $stmt = $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user');
         $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
     }
+    public function findPageByUser(int $id_user, int $limit, int $offset): array
+    {
+        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
+                                 FROM depense d
+                                 JOIN categories c ON c.id_category = d.id_category
+                                 WHERE d.id_user = :id_user
+                                 ORDER BY d.date_depense DESC, d.id_depense DESC
+                                 LIMIT :limit OFFSET :offset');
+        $stmt->bindValue(':id_user', $id_user, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** Nombre total + somme totale, pour savoir combien de pages il y a. */
+    public function statsByUser(int $id_user): array
+    {
+        $stmt = $this->pdo->prepare('SELECT COUNT(*) AS nb, COALESCE(SUM(amount), 0) AS total
+                                 FROM depense WHERE id_user = :id_user');
+        $stmt->execute([':id_user' => $id_user]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 }
