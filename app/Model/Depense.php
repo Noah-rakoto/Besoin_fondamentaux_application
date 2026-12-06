@@ -13,9 +13,12 @@ class Depense
 {
     private PDO $pdo;
 
+    private Util $util;
+
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
+        $this->util = new Util($pdo);
     }
 
     const SORTABLE = [
@@ -100,12 +103,12 @@ class Depense
      *
      * @return array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>
      */
-    public function findPageByUser(int $id_user, int $limit, int $offset, string $sort = 'date', string $order = 'DESC', string $recherche = '', ?int $id_category = null): array
+    public function findPageByUser(int $id_user, DepenseFiltre $filtre, int $limit, int $offset): array
     {
-        $column = self::SORTABLE[$sort] ?? 'd.date_depense';
-        $dir = strtolower($order) === 'asc' ? 'ASC' : 'DESC';
+        $column = self::SORTABLE[$filtre->sort] ?? 'd.date_depense';
+        $dir = strtolower($filtre->order) === 'asc' ? 'ASC' : 'DESC';
 
-        [$where, $params] = $this->filtres($recherche, $id_category);
+        [$where, $params] = $this->filtres($filtre);
 
         $stmt = $this->pdo->prepare("SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense
                                  FROM depense d
@@ -126,9 +129,9 @@ class Depense
     /**
      * @return array{nb: int, total: float}
      */
-    public function statsByUser(int $id_user, string $recherche = '', ?int $id_category = null): array
+    public function statsByUser(int $id_user, DepenseFiltre $filtre): array
     {
-        [$where, $params] = $this->filtres($recherche, $id_category);
+        [$where, $params] = $this->filtres($filtre);
 
         $stmt = $this->pdo->prepare("SELECT COUNT(*) AS nb, COALESCE(SUM(d.amount), 0) AS total
                                  FROM depense d
@@ -146,18 +149,33 @@ class Depense
     /**
      * @return array{0: string, 1: array<string, int|string>}
      */
-    private function filtres(string $recherche, ?int $id_category): array
+
+    private function filtres(DepenseFiltre $filtre): array
     {
         $where = '';
         $params = [];
 
-        if ($recherche !== '') {
+        if ($filtre->recherche !== '') {
             $where .= ' AND d.label LIKE :q';
-            $params[':q'] = '%' . $recherche . '%';
+            $params[':q'] = '%' . $filtre->recherche . '%';
         }
-        if ($id_category !== null) {
+        if ($filtre->id_category !== null) {
             $where .= ' AND d.id_category = :id_category';
-            $params[':id_category'] = $id_category;
+            $params[':id_category'] = $filtre->id_category;
+        }
+
+        if ($filtre->date_debut !== '' && $filtre->date_fin !== '') {
+            if ($this->util->deuxDateValides('depense', 'date_depense', 'date_depense', $filtre->date_debut, $filtre->date_fin)) {
+                $where .= ' AND d.date_depense BETWEEN :date_debut AND :date_fin';
+                $params[':date_debut'] = $filtre->date_debut;
+                $params[':date_fin'] = $filtre->date_fin;
+            }
+        } elseif ($filtre->date_debut !== '') {
+            $where .= ' AND d.date_depense >= :date_debut';
+            $params[':date_debut'] = $filtre->date_debut;
+        } elseif ($filtre->date_fin !== '') {
+            $where .= ' AND d.date_depense <= :date_fin';
+            $params[':date_fin'] = $filtre->date_fin;
         }
 
         return [$where, $params];
