@@ -10,6 +10,7 @@
 
 use App\Controller\AdminController;
 use App\Controller\AuthController;
+use App\Controller\CorbeilleController;
 use App\Controller\DashboardController;
 use App\Controller\DepenseController;
 use App\Controller\HomeController;
@@ -70,6 +71,12 @@ $router->group('', function (Router $router) {
         $router->get('/@id:[0-9]+/edit', [DepenseController::class, 'showEditDepense']);
         $router->post('/@id:[0-9]+/edit', [DepenseController::class, 'editDepense']);
         $router->post('/@id:[0-9]+/delete', [DepenseController::class, 'deleteDepense']);
+    }, [AuthMiddleware::class]);
+
+    $router->group('/corbeille', function (Router $router) {
+        $router->get('', [CorbeilleController::class, 'index']);
+        $router->post('/@id:[0-9]+/restore', [CorbeilleController::class, 'restore']);
+        $router->post('/@id:[0-9]+/delete', [CorbeilleController::class, 'destroy']);
     }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
