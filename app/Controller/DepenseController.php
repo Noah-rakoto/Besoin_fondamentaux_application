@@ -176,28 +176,28 @@ class DepenseController
     }
 
     /**
-     * POST /depense/@id/delete : suppression définitive.
-     * 404 si la dépense n'existe pas ou appartient à un autre utilisateur.
+     * POST /depense/@id/delete : met la dépense à la corbeille (deleted_at) et l'écrit dans l'historique.
+     * 404 si la dépense n'existe pas, est déjà dans la corbeille ou appartient à un autre utilisateur.
      */
     public function deleteDepense(string $id): void
     {
         $id_user = (int) $_SESSION['user']['id_user'];
         $model = new Depense($this->db);
 
-        if ($model->findById((int) $id, $id_user) === null) {
-            $this->app->notFound();
-            return;
-        }
-
         try {
-            $model->delete((int) $id, $id_user);
+            $supprimee = $model->supprimer((int) $id, $id_user);
         } catch (\PDOException $e) {
             $this->flash->error('Impossible de supprimer la dépense, veuillez réessayer plus tard.');
             $this->app->redirect('/depense');
             return;
         }
 
-        $this->flash->success('Dépense supprimée.');
+        if (!$supprimee) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->flash->success('Dépense déplacée dans la corbeille.');
         $this->app->redirect('/depense');
     }
 
