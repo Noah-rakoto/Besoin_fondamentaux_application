@@ -1,0 +1,3 @@
+-- Active: 1796630600539@@127.0.0.1@3306
+ALTER TABLE depense
+ADD COLUMN deleted_at TEXT NULL;

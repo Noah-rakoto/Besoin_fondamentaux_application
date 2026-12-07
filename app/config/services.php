@@ -4,7 +4,7 @@
  * Services + Dice DI wiring.
  *
  * Bootstrap (web) provides:
- *   @var \flight\Engine<object> $app
+ *   @var \flight\Engine $app
  *   @var \App\Utils\Config      $config
  *   @var string                 $projectRoot
  *   @var string                 $ds
@@ -20,10 +20,8 @@ use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
-use flight\Session;
 use Tracy\Debugger;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
+use App\Utils\Flash;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -51,63 +49,46 @@ if (Debugger::$showBar === true && PHP_SAPI !== 'cli' && class_exists(TracyExten
 }
 
 // ---------------------------------------------------------------------------
-// Database (SimplePdo) — optional if driver is empty
+// Database (SimplePdo) — required: throws if database.driver is not set
 // ---------------------------------------------------------------------------
-$db = null;
-if (DatabaseFactory::isEnabled($config)) {
-    $db = DatabaseFactory::create($config);
-    // Optional Flight::db() for ecosystem code; app layer should inject SimplePdo
-    $app->map('db', function () use ($db) {
-        return $db;
-    });
-}
+$db = DatabaseFactory::create($config);
 
 // ---------------------------------------------------------------------------
-// Twig
+// Views: plain PHP templates in app/views (Flight's native View)
 // ---------------------------------------------------------------------------
-$viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
-$twigCache = $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig';
-if (!is_dir($twigCache)) {
-    mkdir($twigCache, 0775, true);
-}
+// Variables available in every view
+$app->view()->set('csp_nonce', $nonce);
+$app->view()->set('app_env', $config->env());
+// Always ends with a slash, so in views: $base_url . "login" works under subpaths too
+$app->view()->set('base_url', $config->baseUrl());
 
-$loader = new FilesystemLoader($viewsPath);
-$twig = new Environment($loader, [
-    'cache' => $config->isDebug() ? false : $twigCache,
-    'debug' => $config->isDebug(),
-    'auto_reload' => $config->isDebug(),
-]);
 
-$twig->addGlobal('csp_nonce', $nonce);
-$twig->addGlobal('app_env', $config->env());
-// Always trailing slash so {{ base_url }}posts joins correctly under subpaths
-$twig->addGlobal('base_url', $config->baseUrl());
-
-// Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
+// ---------------------------------------------------------------------------
+// Session: native PHP sessions, used through $_SESSION
+// ---------------------------------------------------------------------------
+if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
+    $savePath = $config->get('session.save_path');
+    if ($savePath !== null && $savePath !== '') {
+        session_save_path((string) $savePath);
     }
-    $app->response()->write($twig->render($template, $data));
-});
+    session_start([
+        'use_strict_mode'  => true,  // refuse session IDs the server didn't create
+        'use_only_cookies' => true,  // never accept the session ID from the URL
+        'cookie_httponly'  => true,  // JavaScript can't read the session cookie
+        'cookie_samesite'  => 'Lax', // cookie not sent on cross-site POSTs (CSRF)
+    ]);
+}
+$flash = new Flash();
+$app->view()->set('flash', $flash);   // every view can see it
 
-// ---------------------------------------------------------------------------
-// Session (flightphp/session)
-// ---------------------------------------------------------------------------
-$sessionOptions = [
-    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
-    'auto_commit' => true,
-];
-$savePath = $config->get('session.save_path');
-if ($savePath !== null && $savePath !== '') {
-    $sessionOptions['save_path'] = (string) $savePath;
+// CSRF token: one per session, checked by CsrfMiddleware on every POST.
+// Views print it with partials/csrf.php.
+if (PHP_SAPI !== 'cli') {
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $app->view()->set('csrf_token', $_SESSION['csrf_token']);
 }
-// Defer session start on CLI
-if (PHP_SAPI === 'cli') {
-    $sessionOptions['start_session'] = false;
-}
-$session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)
@@ -118,13 +99,9 @@ $container = new Dice();
 $substitutions = [
     Engine::class => $app,
     Config::class => $config,
-    Environment::class => $twig,
-    Session::class => $session,
+    SimplePdo::class => $db,
+    Flash::class => $flash,
 ];
-
-if ($db instanceof SimplePdo) {
-    $substitutions[SimplePdo::class] = $db;
-}
 
 $container = $container->addRule('*', [
     'substitutions' => $substitutions,
@@ -132,11 +109,7 @@ $container = $container->addRule('*', [
 
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
-$container = $container->addRule(Environment::class, ['shared' => true]);
-$container = $container->addRule(Session::class, ['shared' => true]);
-if ($db instanceof SimplePdo) {
-    $container = $container->addRule(SimplePdo::class, ['shared' => true]);
-}
+$container = $container->addRule(SimplePdo::class, ['shared' => true]);
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);

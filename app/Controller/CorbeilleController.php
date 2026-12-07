@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Controller;
+
+use App\Model\Depense;
+use App\Utils\Flash;
+use flight\Engine;
+use flight\database\SimplePdo;
+
+/**
+ * Corbeille : dépenses supprimées (deleted_at non NULL) de l'utilisateur connecté.
+ * Chaque action filtre sur id_user : on ne touche jamais aux dépenses d'un autre.
+ */
+class CorbeilleController
+{
+    protected Engine $app;
+    protected SimplePdo $db;
+    protected Flash $flash;
+
+    public function __construct(Engine $app, SimplePdo $db, Flash $flash)
+    {
+        $this->app = $app;
+        $this->db = $db;
+        $this->flash = $flash;
+    }
+
+    /**
+     * GET /corbeille : liste des dépenses supprimées.
+     */
+    public function index(): void
+    {
+        $user = $_SESSION['user'];
+        $depenses = (new Depense($this->db))->findDeletedByUser((int) $user['id_user']);
+
+        $this->app->render('corbeille', [
+            'user' => $user,
+            'role' => $user['role'],
+            'depenses' => $depenses,
+        ]);
+    }
+
+    /**
+     * POST /corbeille/@id/restore : remet la dépense dans la liste et l'écrit dans l'historique.
+     * 404 si la dépense n'est pas dans la corbeille de cet utilisateur.
+     */
+    public function restore(string $id): void
+    {
+        $id_user = (int) $_SESSION['user']['id_user'];
+
+        try {
+            $ok = (new Depense($this->db))->restaurer((int) $id, $id_user);
+        } catch (\PDOException $e) {
+            $this->flash->error('Impossible de restaurer la dépense, veuillez réessayer plus tard.');
+            $this->app->redirect('/corbeille');
+            return;
+        }
+
+        if (!$ok) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->flash->success('Dépense restaurée.');
+        $this->app->redirect('/corbeille');
+    }
+
+    /**
+     * POST /corbeille/@id/delete : suppression définitive (dépense + son historique).
+     * 404 si la dépense n'est pas dans la corbeille de cet utilisateur.
+     */
+    public function destroy(string $id): void
+    {
+        $id_user = (int) $_SESSION['user']['id_user'];
+
+        try {
+            $ok = (new Depense($this->db))->supprimerDefinitivement((int) $id, $id_user);
+        } catch (\PDOException $e) {
+            $this->flash->error('Impossible de supprimer définitivement la dépense, veuillez réessayer plus tard.');
+            $this->app->redirect('/corbeille');
+            return;
+        }
+
+        if (!$ok) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->flash->success('Dépense supprimée définitivement.');
+        $this->app->redirect('/corbeille');
+    }
+}
