@@ -5,7 +5,8 @@ namespace App\Model;
 use PDO;
 
 /**
- * Table `depense` (id_depense, id_user, id_category, amount, label, date_depense, created_at, updated_at).
+ * Table `depense` (id_depense, id_user, id_category, amount, label, date_depense, created_at, updated_at, deleted_at).
+ * deleted_at non NULL = dépense dans la corbeille.
  *
  * Every method takes $id_user: a user can only see / change / delete their own expenses.
  */
@@ -214,10 +215,121 @@ class Depense
         ]);
     }
 
-    public function delete(int $id_depense, int $id_user): void
+    /**
+     * Suppression logique : remplit deleted_at (la dépense part dans la corbeille).
+     *
+     * @return bool false si la dépense n'existe pas, est déjà dans la corbeille ou appartient à un autre utilisateur
+     */
+    public function delete(int $id_depense, int $id_user): bool
     {
         $stmt = $this->pdo->prepare('UPDATE depense SET deleted_at = :now WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NULL');
         $stmt->execute([':now' => date('Y-m-d H:i:s'), ':id' => $id_depense, ':id_user' => $id_user]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Met la dépense à la corbeille ET écrit « suppression » dans l'historique (les deux ou rien).
+     *
+     * @return bool false si rien n'a été supprimé (dépense absente, déjà supprimée ou d'un autre utilisateur)
+     */
+    public function supprimer(int $id_depense, int $id_user): bool
+    {
+        return $this->ecrireAvecHistorique($id_depense, $id_user, Action::SUPPRESSION, function () use ($id_depense, $id_user): bool {
+            return $this->delete($id_depense, $id_user);
+        });
+    }
+
+    /**
+     * Sort la dépense de la corbeille ET écrit « restauration » dans l'historique (les deux ou rien).
+     *
+     * @return bool false si la dépense n'est pas dans la corbeille de cet utilisateur
+     */
+    public function restaurer(int $id_depense, int $id_user): bool
+    {
+        return $this->ecrireAvecHistorique($id_depense, $id_user, Action::RESTAURATION, function () use ($id_depense, $id_user): bool {
+            $stmt = $this->pdo->prepare('UPDATE depense SET deleted_at = NULL
+                                         WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NOT NULL');
+            $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
+
+            return $stmt->rowCount() > 0;
+        });
+    }
+
+    /**
+     * Suppression définitive d'une dépense qui est dans la corbeille, avec son historique.
+     * L'historique est effacé explicitement : SQLite n'applique ON DELETE CASCADE
+     * que si PRAGMA foreign_keys est activé.
+     *
+     * @return bool false si la dépense n'est pas dans la corbeille de cet utilisateur
+     */
+    public function supprimerDefinitivement(int $id_depense, int $id_user): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare('SELECT 1 FROM depense
+                                         WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NOT NULL');
+            $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
+            if ($stmt->fetchColumn() === false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            $this->pdo->prepare('DELETE FROM dh_detail WHERE id_historique IN
+                                   (SELECT id_historique FROM depense_historique WHERE id_depense = :id)')
+                ->execute([':id' => $id_depense]);
+            $this->pdo->prepare('DELETE FROM depense_historique WHERE id_depense = :id')
+                ->execute([':id' => $id_depense]);
+            $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NOT NULL')
+                ->execute([':id' => $id_depense, ':id_user' => $id_user]);
+
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        return true;
+    }
+
+    /**
+     * Corbeille d'un utilisateur : dépenses supprimées, la plus récemment supprimée en premier.
+     *
+     * @return array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}>
+     */
+    public function findDeletedByUser(int $id_user): array
+    {
+        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense, d.deleted_at
+                                     FROM depense d
+                                     JOIN categories c ON c.id_category = d.id_category
+                                     WHERE d.id_user = :id_user AND d.deleted_at IS NOT NULL
+                                     ORDER BY d.deleted_at DESC, d.id_depense DESC');
+        $stmt->execute([':id_user' => $id_user]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Exécute $ecriture puis, si elle a touché une ligne, écrit $action dans l'historique.
+     * Le tout dans une transaction.
+     *
+     * @param callable(): bool $ecriture
+     */
+    private function ecrireAvecHistorique(int $id_depense, int $id_user, string $action, callable $ecriture): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            if (!$ecriture()) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            (new DepenseHistorique($this->pdo))->enregistrer($id_depense, $id_user, $action);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        return true;
     }
     /**
      * Une page des dépenses de l'utilisateur, triée et filtrée.
