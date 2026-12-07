@@ -217,7 +217,7 @@ class Depense
     public function delete(int $id_depense, int $id_user): void
     {
         $stmt = $this->pdo->prepare('UPDATE depense SET deleted_at = :now WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NULL');
-        $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
+        $stmt->execute([':now' => date('Y-m-d H:i:s'), ':id' => $id_depense, ':id_user' => $id_user]);
     }
     /**
      * Une page des dépenses de l'utilisateur, triée et filtrée.
