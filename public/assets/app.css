@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Styles du projet, chargés après lightqi.css
+     1. Réglages Lightqi propres au projet
+     2. En-tête
+     3. Transition : anciennes classes des pages pas encore migrées
+        (à supprimer quand toutes les vues utiliseront les classes Lightqi)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Réglages
+   -------------------------------------------------------------------------- */
+:root {
+    --largeur-contenu: 760px;   /* un peu plus large que Lightqi : tableaux de dépenses */
+    --hauteur-entete: 4.5rem;   /* la sidebar fixe se place juste dessous */
+}
+
+/* Page étroite : connexion, inscription */
+.page--etroite {
+    --largeur-contenu: 28rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. En-tête
+   -------------------------------------------------------------------------- */
+.entete {
+    position: relative;
+    z-index: 1;
+    height: var(--hauteur-entete);
+    align-items: center;
+    padding-block: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+}
+
+.entete__nav {
+    align-items: center;
+}
+
+.entete__utilisateur {
+    color: var(--couleur-secondaire);
+}
+
+@media (max-width: 600px) {
+    .entete {
+        padding-block: 0;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. Transition
+   -------------------------------------------------------------------------- */
+
+/* Anciennes variables encore lues par les <style> des pages et partials */
+:root {
+    --bg: var(--couleur-fond);
+    --panel: #FFFDF9;
+    --text: var(--couleur-texte);
+    --muted: var(--couleur-secondaire);
+    --accent: var(--couleur-accent);
+    --border: var(--couleur-filet);
+}
+
+h1:not([class]) {
+    font-size: 2rem;
+    margin-bottom: var(--espace-m);
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    padding: var(--espace-m);
+    margin-bottom: var(--espace-s);
+}
+
+.card p + p,
+.card p + form,
+.card form + p {
+    margin-top: var(--espace-s);
+}
+
+.muted {
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+code {
+    padding: .1rem .35rem;
+    border-radius: var(--rayon);
+    background: var(--couleur-ombre);
+    font-size: .9em;
+}
+
+/* Formulaires sans classes Lightqi */
+form .field {
+    margin-bottom: var(--espace-m);
+}
+
+form .field > label {
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--couleur-secondaire);
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+form input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]) {
+    display: block;
+    width: 100%;
+    padding: .6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: 0;
+    background: transparent;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 300;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+form input:not([class]):focus {
+    outline: none;
+    border-bottom-color: var(--couleur-accent);
+}
+
+form input[aria-invalid="true"] {
+    border-bottom-color: var(--couleur-danger);
+}
+
+.hint {
+    margin-top: .3rem;
+    color: var(--couleur-secondaire);
+    font-size: .8125rem;
+}
+
+/* Boutons sans classe : même rendu que .bouton */
+main button:not([class]) {
+    display: inline-flex;
+    align-items: center;
+    padding: .7rem 1.6rem;
+    border: 1px solid var(--couleur-texte);
+    border-radius: var(--rayon);
+    background: var(--couleur-texte);
+    color: var(--couleur-fond);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+
+main button:not([class]):hover {
+    background: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+}
+
+main button:not([class]):disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+/* Messages : icône + texte, jamais la couleur seule */
+.error,
+.success {
+    margin-top: .3rem;
+    font-size: .8125rem;
+}
+
+.error { color: var(--couleur-danger); }
+.success { color: var(--couleur-succes); }
+
+.alert {
+    display: flex;
+    align-items: baseline;
+    gap: .4rem;
+    margin: 0 0 var(--espace-m);
+    padding: var(--espace-s) 0 var(--espace-s) var(--espace-s);
+    border-left: 1px solid currentColor;
+    font-size: .9375rem;
+}
+
+.alert .alert-close {
+    margin-left: auto;
+    padding: 0 var(--espace-xs);
+    border: 0;
+    background: none;
+    color: var(--couleur-secondaire);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Ancien nom de .visuellement-cache */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
