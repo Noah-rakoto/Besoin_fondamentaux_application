@@ -124,8 +124,8 @@
 - [x] Graphique de répartition par catégorie
 - [x] Choix de la période
 - [x]findTotalPeriode Période affichée à côté des chiffres
-- [ ] Mêmes totaux que la liste avec le même filtre (réutiliser la même requête)
-- [ ] Raccourci « + Nouvelle dépense »
+- [x] Mêmes totaux que la liste avec le même filtre (réutiliser la même requête)
+- [x] Raccourci « + Nouvelle dépense »
 - [ ] (Bonus) alerte de dépassement de budget
 
 ---
