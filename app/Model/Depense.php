@@ -23,10 +23,10 @@ class Depense
     }
 
     const SORTABLE = [
-        'date'     => 'd.date_depense',
-        'label'    => 'd.label',
+        'date' => 'd.date_depense',
+        'label' => 'd.label',
         'category' => 'c.name',
-        'amount'   => 'd.amount',
+        'amount' => 'd.amount',
     ];
     /**
      * Expenses of one user, newest first, with the category name.
@@ -134,9 +134,9 @@ class Depense
     public function modifier(array $depense, int $id_user, array $saisie): void
     {
         $avant = [
-            'category'     => $depense['category'],
-            'amount'       => $depense['amount'],
-            'label'        => $depense['label'],
+            'category' => $depense['category'],
+            'amount' => $depense['amount'],
+            'label' => $depense['label'],
             'date_depense' => $depense['date_depense'],
         ];
         $apres = $this->valeursSuivies($saisie);
@@ -170,9 +170,9 @@ class Depense
         $categorie = (new Categories($this->pdo))->findById((int) $saisie['id_category']);
 
         return [
-            'category'     => $categorie['name'] ?? null,
-            'amount'       => (float) $saisie['amount'],
-            'label'        => $saisie['label'],
+            'category' => $categorie['name'] ?? null,
+            'amount' => (float) $saisie['amount'],
+            'label' => $saisie['label'],
             'date_depense' => $saisie['date_depense'],
         ];
     }
@@ -226,6 +226,29 @@ class Depense
         $stmt->execute([':now' => date('Y-m-d H:i:s'), ':id' => $id_depense, ':id_user' => $id_user]);
 
         return $stmt->rowCount() > 0;
+    }
+    /**
+     * Exécute $ecriture puis, si elle a touché une ligne, écrit $action dans l'historique.
+     * Le tout dans une transaction.
+     *
+     * @param callable(): bool $ecriture
+     */
+    private function ecrireAvecHistorique(int $id_depense, int $id_user, string $action, callable $ecriture): bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            if (!$ecriture()) {
+                $this->pdo->rollBack();
+                return false;
+            }
+            (new DepenseHistorique($this->pdo))->enregistrer($id_depense, $id_user, $action);
+            $this->pdo->commit();
+        } catch (\Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+
+        return true;
     }
 
     /**
@@ -308,29 +331,7 @@ class Depense
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /**
-     * Exécute $ecriture puis, si elle a touché une ligne, écrit $action dans l'historique.
-     * Le tout dans une transaction.
-     *
-     * @param callable(): bool $ecriture
-     */
-    private function ecrireAvecHistorique(int $id_depense, int $id_user, string $action, callable $ecriture): bool
-    {
-        $this->pdo->beginTransaction();
-        try {
-            if (!$ecriture()) {
-                $this->pdo->rollBack();
-                return false;
-            }
-            (new DepenseHistorique($this->pdo))->enregistrer($id_depense, $id_user, $action);
-            $this->pdo->commit();
-        } catch (\Throwable $e) {
-            $this->pdo->rollBack();
-            throw $e;
-        }
 
-        return true;
-    }
     /**
      * Une page des dépenses de l'utilisateur, triée et filtrée.
      *
