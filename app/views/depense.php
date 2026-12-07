@@ -192,7 +192,6 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                 <a class="btn-link" href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer les filtres</a>
             <?php else: ?>
                 <p class="muted">Vous n'avez encore aucune dépense.</p>
-                <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">Ajouter ma première dépense</a>
             <?php endif; ?>
         </div>
     <?php else: ?>

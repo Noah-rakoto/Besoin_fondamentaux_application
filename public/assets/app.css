@@ -205,6 +205,354 @@ select option {
 }
 
 /* --------------------------------------------------------------------------
+   Tableau de bord : chiffres clés et graphes (dashboard.php, partials/graphe_*.php)
+   -------------------------------------------------------------------------- */
+:root {
+    /* Couleur de série : ambre de la famille de l'or Lightqi, assez saturé et contrasté
+       pour un graphe (validé : contraste >= 3:1 sur la carte, chroma >= 0.10) */
+    --graphe-serie: #A8801F;
+    --graphe-serie-actif: #86650F;
+}
+
+.tableau-bord__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--espace-s) var(--espace-m);
+    margin-bottom: var(--espace-s);
+}
+
+.tableau-bord__entete .page__titre {
+    margin-bottom: var(--espace-xs);
+}
+
+.tableau-bord__entete .page__titre::after {
+    display: none;
+}
+
+.tableau-bord__sous-titre {
+    color: var(--couleur-secondaire);
+}
+
+/* Chiffres clés */
+.tuiles {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--espace-s);
+    margin: var(--espace-m) 0;
+}
+
+@media (max-width: 1100px) {
+    .tuiles {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .tuiles {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tuile {
+    padding: var(--espace-m);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    background: var(--panel);
+}
+
+.tuile__libelle {
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+.tuile__valeur {
+    margin-top: .25rem;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+}
+
+/* Le chiffre principal de la page (un seul) */
+.tuile--principale .tuile__valeur {
+    font-size: 3rem;
+}
+
+.tuile__ecart {
+    margin-top: var(--espace-xs);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.tuile__ecart--hausse { color: var(--couleur-danger); }
+.tuile__ecart--baisse { color: var(--couleur-succes); }
+
+.tuile__comparaison {
+    color: var(--couleur-secondaire);
+    font-weight: 300;
+}
+
+/* Cartes de graphe */
+.graphe-carte {
+    margin-bottom: var(--espace-m);
+    padding: var(--espace-m) var(--espace-l) var(--espace-l);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    background: var(--panel);
+}
+
+.graphe-carte__titre {
+    font-size: 1.375rem;
+}
+
+.graphe-carte__sous-titre {
+    margin: .25rem 0 var(--espace-m);
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+.graphes-duo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--espace-m);
+}
+
+.graphes-duo .graphe-carte {
+    margin-bottom: 0;
+}
+
+/* Colonnes (évolution) */
+.graphe-colonnes {
+    position: relative;
+    height: 240px;
+    margin: var(--espace-l) 0 2.25rem 3.5rem;   /* gauche : graduations ; bas : jours / mois */
+}
+
+.graphe-colonnes__axe {
+    position: absolute;
+    inset: 0;
+}
+
+/* Graduation : texte à gauche, filet fin sur toute la largeur */
+.graphe-colonnes__graduation {
+    position: absolute;
+    left: -3.5rem;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    transform: translateY(50%);
+    line-height: 1;
+}
+
+.graphe-colonnes__graduation::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--couleur-filet);
+}
+
+.graphe-colonnes__texte {
+    flex: none;
+    width: 3rem;
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.graphe-colonnes__liste {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Le créneau entier (toute la hauteur) est la zone de survol, pas seulement la barre */
+.graphe-colonnes__creneau {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+}
+
+.graphe-colonnes__barre {
+    position: relative;
+    width: min(24px, 70%);
+    border-radius: 4px 4px 0 0;
+    background: var(--graphe-serie);
+    transition: background var(--duree) var(--courbe);
+}
+
+.graphe-colonnes__creneau:hover .graphe-colonnes__barre,
+.graphe-colonnes__creneau.est-actif .graphe-colonnes__barre {
+    background: var(--graphe-serie-actif);
+}
+
+.graphe-colonnes__valeur {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-bottom: .3rem;
+    transform: translateX(-50%);
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__etiquette {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: .5rem;
+    transform: translateX(-50%);
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__etiquette--cachee {
+    visibility: hidden;
+}
+
+/* Barres horizontales classées (répartitions) */
+.graphe-barres {
+    display: grid;
+    gap: .15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.graphe-barres__ligne {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr;
+    align-items: center;
+    gap: var(--espace-s);
+    padding: .35rem 0;
+}
+
+.graphe-barres__nom {
+    overflow: hidden;
+    font-size: .875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* La place à droite (padding) reçoit le montant quand la barre est pleine */
+.graphe-barres__piste {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    padding-right: 3.5rem;
+}
+
+.graphe-barres__barre {
+    flex: none;
+    height: 16px;
+    border-radius: 0 4px 4px 0;
+    background: var(--graphe-serie);
+    transition: background var(--duree) var(--courbe);
+}
+
+.graphe-barres__ligne:hover .graphe-barres__barre,
+.graphe-barres__ligne.est-actif .graphe-barres__barre {
+    background: var(--graphe-serie-actif);
+}
+
+.graphe-barres__valeur {
+    flex: none;
+    font-size: .8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__creneau:focus-visible,
+.graphe-barres__ligne:focus-visible {
+    outline: 1px solid var(--couleur-accent);
+    outline-offset: 2px;
+}
+
+/* « Voir les données » : la même information sans survol */
+.graphe-carte__donnees {
+    margin-top: var(--espace-m);
+    font-size: .875rem;
+}
+
+.graphe-carte__donnees summary {
+    width: fit-content;
+    color: var(--couleur-secondaire);
+    cursor: pointer;
+}
+
+.graphe-carte__donnees summary:hover {
+    color: var(--couleur-texte);
+}
+
+.tableau-donnees {
+    width: 100%;
+    margin-top: var(--espace-xs);
+    border-collapse: collapse;
+}
+
+.tableau-donnees th,
+.tableau-donnees td {
+    padding: .4rem .5rem;
+    border-bottom: 1px solid var(--couleur-filet);
+    text-align: left;
+}
+
+.tableau-donnees th {
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+.tableau-donnees .nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Info-bulle : valeur d'abord, libellé ensuite */
+.graphe-infobulle {
+    position: fixed;
+    z-index: 20;
+    display: grid;
+    gap: .1rem;
+    padding: .5rem .75rem;
+    border-radius: var(--rayon);
+    background: var(--couleur-texte);
+    color: var(--couleur-fond);
+    font-size: .8125rem;
+    pointer-events: none;
+    box-shadow: 0 4px 16px var(--couleur-ombre);
+}
+
+.graphe-infobulle[hidden] {
+    display: none;
+}
+
+.graphe-infobulle__valeur {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.graphe-infobulle__libelle {
+    color: rgba(250, 247, 242, .75);
+}
+
+/* --------------------------------------------------------------------------
    3. Transition
    -------------------------------------------------------------------------- */
 

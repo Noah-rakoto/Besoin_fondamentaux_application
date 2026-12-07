@@ -21,6 +21,10 @@ class Periode
 
     public const DEFAUT = 'mois';
 
+    /** Mois abrégés / complets pour les libellés des graphes (sans dépendre de l'extension intl). */
+    private const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    private const MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
     public string $code;
     public string $debut;
     public string $fin;
@@ -28,6 +32,12 @@ class Periode
     public string $precDebut;
     public string $precFin;
     public string $precLibelle;
+    /**
+     * Découpage du graphe d'évolution : par jour (période d'un mois) ou par mois (année).
+     *
+     * @var 'jour'|'mois'
+     */
+    public string $granularite;
 
     private function __construct(string $code, DateTimeImmutable $debut, string $pas, string $format)
     {
@@ -40,6 +50,37 @@ class Periode
         $this->precDebut = $prec->format('Y-m-d');
         $this->precFin = $this->debut;
         $this->precLibelle = $prec->format($format);
+        $this->granularite = $pas === '1 year' ? 'mois' : 'jour';
+    }
+
+    /**
+     * Tous les créneaux de la période, dans l'ordre, même ceux sans dépense.
+     * cle : même format que Depense::findTotauxParCreneau ('2026-12-07' ou '2026-12').
+     *
+     * @return list<array{cle: string, court: string, libelle: string}>
+     */
+    public function creneaux(): array
+    {
+        $pas = $this->granularite === 'mois' ? '+1 month' : '+1 day';
+        $fin = new DateTimeImmutable($this->fin);
+        $creneaux = [];
+        for ($d = new DateTimeImmutable($this->debut); $d < $fin; $d = $d->modify($pas)) {
+            $mois = (int) $d->format('n') - 1;
+            if ($this->granularite === 'mois') {
+                $creneaux[] = [
+                    'cle' => $d->format('Y-m'),
+                    'court' => self::MOIS_COURTS[$mois],
+                    'libelle' => self::MOIS_LONGS[$mois] . ' ' . $d->format('Y'),
+                ];
+            } else {
+                $creneaux[] = [
+                    'cle' => $d->format('Y-m-d'),
+                    'court' => $d->format('j'),
+                    'libelle' => $d->format('j') . ' ' . self::MOIS_LONGS[$mois] . ' ' . $d->format('Y'),
+                ];
+            }
+        }
+        return $creneaux;
     }
 
     /**
