@@ -1,0 +1,951 @@
+/* ==========================================================================
+   Lightqi UI : style « éditorial de luxe », clair
+   Ivoire, noir encre, or champagne · Playfair Display + Inter
+   Design d'origine de miniblog (avant Demon Sword).
+
+   Sommaire
+     1. Variables (tout se règle ici)      9. Messages
+     2. Base                              10. Mouvement
+     3. En-tête                           11. Petits écrans
+     4. Mise en page                      12. Formulaires
+     5. Boutons et liens d'action         13. Zone d'écriture (« partage »)
+     6. Champs                            14. Post seul + commentaires
+     7. Filtres en pilules                15. Bandeau admin
+     8. Posts (bloc éditorial)
+   ========================================================================== */
+
+/* Polices hébergées en local (la CSP n'autorise que 'self') : jeu latin, polices variables */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 300 500;
+    font-display: swap;
+    src: url("fonts/inter.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Playfair Display";
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url("fonts/playfair-display.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Playfair Display";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/playfair-display-italic.woff2") format("woff2");
+}
+
+/* --------------------------------------------------------------------------
+   1. Variables
+   -------------------------------------------------------------------------- */
+:root {
+    /* Couleurs */
+    --couleur-fond: #FAF7F2;          /* ivoire */
+    --couleur-texte: #1A1A1A;         /* noir encre */
+    --couleur-secondaire: #8A8178;    /* gris taupe : dates, libellés */
+    --couleur-accent: #B89B5E;        /* or champagne : liens, focus, filets */
+    --couleur-danger: #A4473B;        /* rouge sourd : suppression, erreurs */
+    --couleur-succes: #5E7A55;        /* vert sourd : messages de succès */
+    --couleur-filet: rgba(26, 26, 26, .12);
+    --couleur-ombre: rgba(26, 26, 26, .06);
+
+    /* Typographies */
+    --police-titre: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+    --police-texte: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --taille-texte: 1rem;
+    --taille-corps-post: 1.25rem;
+    --taille-petite: .75rem;
+    --taille-titre-page: clamp(2.25rem, 5vw, 3.25rem);
+    --interlettrage-titre: -.02em;
+    --interlettrage-capitales: .12em;
+
+    /* Mise en page */
+    --largeur-contenu: 680px;
+    --espace-xs: .5rem;
+    --espace-s: 1rem;
+    --espace-m: 1.5rem;
+    --espace-l: 2.5rem;
+    --espace-xl: 4rem;
+    --rayon: 4px;
+
+    /* Mouvement */
+    --duree: 250ms;
+    --duree-apparition: 500ms;
+    --courbe: ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   2. Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--couleur-fond);
+    color: var(--couleur-texte);
+    font-family: var(--police-texte);
+    font-size: var(--taille-texte);
+    font-weight: 300;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+    font-family: var(--police-titre);
+    font-weight: 600;
+    letter-spacing: var(--interlettrage-titre);
+    line-height: 1.15;
+    margin: 0;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--couleur-accent);
+    text-decoration: none;
+    transition: color var(--duree) var(--courbe);
+}
+
+a:hover {
+    color: var(--couleur-texte);
+}
+
+:focus-visible {
+    outline: 1px solid var(--couleur-accent);
+    outline-offset: 3px;
+}
+
+/* Texte lu par les lecteurs d'écran seulement */
+.visuellement-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Petites capitales espacées : auteurs, dates, libellés */
+.capitales {
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+/* --------------------------------------------------------------------------
+   3. En-tête
+   -------------------------------------------------------------------------- */
+.entete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espace-m);
+    padding: var(--espace-m) var(--espace-l);
+}
+
+.entete__logo {
+    font-family: var(--police-titre);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.75rem;
+    letter-spacing: var(--interlettrage-titre);
+    color: var(--couleur-texte);
+}
+
+.entete__logo:hover {
+    color: var(--couleur-texte);
+}
+
+.entete__nav {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espace-l);
+}
+
+/* Lien du menu : pas de soulignement, filet doré animé au survol */
+.entete__lien {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 400;
+    letter-spacing: .04em;
+    color: var(--couleur-texte);
+    cursor: pointer;
+}
+
+.entete__lien::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: var(--couleur-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duree) var(--courbe);
+}
+
+.entete__lien:hover,
+.entete__lien:focus-visible {
+    color: var(--couleur-texte);
+}
+
+.entete__lien:hover::after,
+.entete__lien:focus-visible::after {
+    transform: scaleX(1);
+}
+
+/* Le logout est un <form method="post"> : on l'aligne comme un lien */
+.entete__form {
+    display: inline;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Mise en page
+   -------------------------------------------------------------------------- */
+.page {
+    max-width: var(--largeur-contenu);
+    margin: 0 auto;
+    padding: var(--espace-l) var(--espace-m) var(--espace-xl);
+}
+
+/* Grand titre suivi d'un fin filet doré */
+.page__titre {
+    font-size: var(--taille-titre-page);
+    margin-bottom: var(--espace-l);
+}
+
+.page__titre::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 1px;
+    margin-top: var(--espace-m);
+    background: var(--couleur-accent);
+}
+
+.section__titre {
+    font-size: 1.5rem;
+    margin: var(--espace-xl) 0 var(--espace-m);
+}
+
+/* --------------------------------------------------------------------------
+   5. Boutons et liens d'action
+   -------------------------------------------------------------------------- */
+.bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-xs);
+    padding: .7rem 1.6rem;
+    border: 1px solid var(--couleur-texte);
+    border-radius: var(--rayon);
+    background: var(--couleur-texte);
+    color: var(--couleur-fond);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background var(--duree) var(--courbe),
+                border-color var(--duree) var(--courbe),
+                transform var(--duree) var(--courbe);
+}
+
+.bouton:hover {
+    background: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+    color: var(--couleur-fond);
+}
+
+.bouton:active {
+    transform: translateY(1px);
+}
+
+.bouton:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+/* Lien discret (« Joindre un fichier », « Retour », etc.) */
+.lien-discret {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--couleur-secondaire);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+    transition: color var(--duree) var(--courbe);
+}
+
+.lien-discret:hover {
+    color: var(--couleur-texte);
+}
+
+.lien-discret svg {
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    fill: none;
+}
+
+/* « delete? » : bouton d'un <form method="post" data-confirm="...">,
+   taupe, rouge sourd au survol */
+.form-supprimer {
+    display: inline;
+    margin: 0;
+}
+
+.lien-supprimer {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--couleur-secondaire);
+    font: inherit;
+    font-size: .8125rem;
+    cursor: pointer;
+    transition: color var(--duree) var(--courbe);
+}
+
+.lien-supprimer:hover,
+.lien-supprimer:focus-visible {
+    color: var(--couleur-danger);
+}
+
+/* « edit » : même lien discret que « delete? », doré au survol */
+.lien-modifier {
+    color: var(--couleur-secondaire);
+    font-size: .8125rem;
+}
+
+.lien-modifier:hover,
+.lien-modifier:focus-visible {
+    color: var(--couleur-accent);
+}
+
+/* Rangée de petites actions (edit · delete?) en bas d'une carte */
+.actions {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--espace-s);
+}
+
+/* Bouton contour (Annuler, Réactiver…) */
+.bouton--contour {
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+.bouton--contour:hover {
+    background: transparent;
+    border-color: var(--couleur-accent);
+    color: var(--couleur-accent);
+}
+
+/* Bouton d'une action lourde (Suspendre…) */
+.bouton--danger {
+    background: transparent;
+    border-color: var(--couleur-danger);
+    color: var(--couleur-danger);
+}
+
+.bouton--danger:hover {
+    background: var(--couleur-danger);
+    border-color: var(--couleur-danger);
+    color: var(--couleur-fond);
+}
+
+/* Pastille d'état (« suspendu », « supprimée ») : texte + couleur, jamais la couleur seule */
+.etat {
+    display: inline-block;
+    padding: .1rem .6rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    letter-spacing: var(--interlettrage-capitales);
+    text-transform: uppercase;
+    color: var(--couleur-secondaire);
+}
+
+.etat--danger {
+    color: var(--couleur-danger);
+}
+
+/* --------------------------------------------------------------------------
+   6. Champs de formulaire (sans bordure, soulignés, doré au focus)
+   -------------------------------------------------------------------------- */
+.champ {
+    display: block;
+    width: 100%;
+    padding: .6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: 0;
+    background: transparent;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 300;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+.champ::placeholder {
+    color: var(--couleur-secondaire);
+    opacity: .7;
+}
+
+.champ:focus {
+    outline: none;
+    border-bottom-color: var(--couleur-accent);
+}
+
+textarea.champ {
+    resize: vertical;
+    min-height: 6rem;
+    line-height: 1.6;
+}
+
+.champ--erreur {
+    border-bottom-color: var(--couleur-danger);
+}
+
+/* --------------------------------------------------------------------------
+   7. Filtres en pilules (index et userspace)
+   -------------------------------------------------------------------------- */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs);
+    margin: var(--espace-l) 0 var(--espace-m);
+}
+
+.filtres__libelle {
+    margin-right: var(--espace-xs);
+    color: var(--couleur-secondaire);
+}
+
+/* Le <select> prend la forme d'une pilule */
+.pilule-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: .35rem 2.2rem .35rem 1rem;
+    border: 1px solid var(--couleur-filet);
+    border-radius: 999px;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8178' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 1rem center;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+.pilule-select:hover,
+.pilule-select:focus {
+    outline: none;
+    border-color: var(--couleur-accent);
+}
+
+/* Les boutons radio asc / desc : le rond est caché, le libellé devient
+   une pilule, la pilule cochée est pleine en noir */
+.pilule {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.pilule__radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.pilule__texte {
+    display: inline-block;
+    padding: .35rem 1rem;
+    border: 1px solid var(--couleur-filet);
+    border-radius: 999px;
+    font-size: .875rem;
+    color: var(--couleur-texte);
+    transition: background var(--duree) var(--courbe),
+                color var(--duree) var(--courbe),
+                border-color var(--duree) var(--courbe);
+}
+
+.pilule:hover .pilule__texte {
+    border-color: var(--couleur-accent);
+}
+
+.pilule__radio:checked + .pilule__texte {
+    background: var(--couleur-texte);
+    border-color: var(--couleur-texte);
+    color: var(--couleur-fond);
+}
+
+.pilule__radio:focus-visible + .pilule__texte {
+    outline: 1px solid var(--couleur-accent);
+    outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Posts (bloc éditorial)
+   -------------------------------------------------------------------------- */
+.posts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.post {
+    display: block;
+    position: relative;
+    padding: var(--espace-l) var(--espace-s);
+    margin: 0 calc(var(--espace-s) * -1);
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    color: inherit;
+    transition: transform var(--duree) var(--courbe),
+                box-shadow var(--duree) var(--courbe),
+                background var(--duree) var(--courbe);
+    animation: apparition var(--duree-apparition) var(--courbe) both;
+}
+
+.post:first-child {
+    border-top: 1px solid var(--couleur-filet);
+}
+
+.post:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -12px var(--couleur-ombre);
+    background: #fff;
+}
+
+/* Apparition en cascade légère des premiers posts */
+.post:nth-child(2) { animation-delay: 60ms; }
+.post:nth-child(3) { animation-delay: 120ms; }
+.post:nth-child(4) { animation-delay: 180ms; }
+.post:nth-child(5) { animation-delay: 240ms; }
+.post:nth-child(n+6) { animation-delay: 300ms; }
+
+.post__auteur {
+    display: block;
+    margin-bottom: var(--espace-s);
+    color: var(--couleur-texte);
+}
+
+/* L'auteur est un lien vers « ses publications » (?filtre=user-N).
+   Il passe au-dessus de .post__lien, qui couvre tout le bloc. */
+a.post__auteur {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+}
+
+a.post__auteur:hover,
+a.post__auteur:focus-visible {
+    color: var(--couleur-accent);
+}
+
+a.post__auteur--moi:hover,
+a.post__auteur--moi:focus-visible {
+    color: var(--couleur-texte);
+}
+
+/* « IT's YOU !!! » : même place que l'auteur, en or */
+.post__auteur--moi {
+    color: var(--couleur-accent);
+}
+
+.post__texte {
+    font-size: var(--taille-corps-post);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-line;   /* garde les retours à la ligne saisis */
+}
+
+/* Le lien vers le détail couvre tout le bloc, sans gêner « delete? » */
+.post__lien {
+    color: inherit;
+}
+
+.post__lien::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.post__lien:hover {
+    color: inherit;
+}
+
+.post__pied {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    margin-top: var(--espace-m);
+}
+
+.post__date {
+    color: var(--couleur-secondaire);
+}
+
+/* « delete? » passe au-dessus du lien qui couvre le bloc */
+.post__pied .form-supprimer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Liste vide */
+.vide {
+    padding: var(--espace-xl) 0;
+    color: var(--couleur-secondaire);
+    font-family: var(--police-titre);
+    font-style: italic;
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+   9. Messages (pages sans maquette : login, signup, profil, admin)
+   -------------------------------------------------------------------------- */
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-s);
+    padding: var(--espace-s) 0 var(--espace-s) var(--espace-s);
+    margin-bottom: var(--espace-l);
+    border-left: 1px solid currentColor;
+    font-size: .9375rem;
+    animation: apparition var(--duree-apparition) var(--courbe) both;
+}
+
+.message--succes { color: var(--couleur-succes); }
+.message--erreur { color: var(--couleur-danger); }
+
+.message__texte {
+    flex: 1;
+    color: var(--couleur-texte);
+}
+
+.message__fermer {
+    padding: 0 var(--espace-xs);
+    border: 0;
+    background: none;
+    color: var(--couleur-secondaire);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   10. Mouvement
+   -------------------------------------------------------------------------- */
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
+
+    .post:hover {
+        transform: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   11. Petits écrans
+   -------------------------------------------------------------------------- */
+@media (max-width: 600px) {
+    .entete {
+        padding: var(--espace-s) var(--espace-m);
+    }
+
+    .entete__nav {
+        gap: var(--espace-m);
+    }
+
+    .page {
+        padding-top: var(--espace-m);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   12. Formulaires (connexion, inscription, profil…)
+   -------------------------------------------------------------------------- */
+.formulaire {
+    display: grid;
+    gap: var(--espace-m);
+}
+
+.formulaire__groupe {
+    display: grid;
+    gap: .25rem;
+}
+
+.formulaire__libelle {
+    color: var(--couleur-secondaire);
+}
+
+.formulaire__erreur {
+    color: var(--couleur-danger);
+    font-size: .8125rem;
+}
+
+.formulaire__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    margin-top: var(--espace-s);
+}
+
+.formulaire__liens {
+    display: grid;
+    gap: .25rem;
+    font-size: .875rem;
+}
+
+/* --------------------------------------------------------------------------
+   13. Zone d'écriture « partage » (textarea + joindre + envoyer)
+   -------------------------------------------------------------------------- */
+.partage {
+    margin-bottom: var(--espace-l);
+}
+
+.partage__pied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    margin-top: var(--espace-s);
+}
+
+/* « Joindre un fichier » : affiché comme sur la maquette, non fonctionnel */
+.partage__joindre {
+    cursor: default;
+}
+
+.partage__joindre:hover {
+    color: var(--couleur-secondaire);
+}
+
+.partage__erreur {
+    margin-top: var(--espace-xs);
+    color: var(--couleur-danger);
+    font-size: .8125rem;
+}
+
+/* « Joindre un fichier » fonctionnel (optionnel, voir doc/guide-landing.md §7.5) :
+   <label class="lien-discret partage__joindre partage__joindre--actif"> + <input class="partage__fichier"> */
+.partage__joindre--actif {
+    cursor: pointer;
+    padding: .35rem .9rem;
+    border: 1px dashed var(--couleur-filet);
+    border-radius: var(--rayon);
+    transition: border-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+
+.partage__joindre--actif:hover,
+.partage__joindre--actif:focus-within {
+    border-color: var(--couleur-accent);
+    color: var(--couleur-texte);
+}
+
+/* Le vrai champ fichier est caché, le label le remplace */
+.partage__fichier {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.partage__fichier-nom {
+    font-size: .8125rem;
+    color: var(--couleur-secondaire);
+}
+
+/* Image jointe affichée dans une carte ou sur le détail */
+.post__image {
+    display: block;
+    max-width: 100%;
+    margin-top: var(--espace-s);
+    border-radius: var(--rayon);
+}
+
+/* Page « Modifier » : boutons Annuler / Enregistrer */
+.partage__actions {
+    display: flex;
+    gap: var(--espace-s);
+}
+
+/* --------------------------------------------------------------------------
+   14. Post seul + commentaires
+   -------------------------------------------------------------------------- */
+/* Le post seul n'est pas cliquable : pas d'effet de survol */
+.post--seul,
+.post--seul:hover {
+    margin: 0;
+    padding: 0 0 var(--espace-l);
+    border-top: 0;
+    transform: none;
+    box-shadow: none;
+    background: none;
+}
+
+.post--seul .post__texte {
+    font-size: 1.5rem;
+}
+
+/* Titre « Commentaires » en petites capitales */
+.commentaires__titre {
+    margin: var(--espace-l) 0 var(--espace-m);
+    font-family: var(--police-texte);
+    color: var(--couleur-secondaire);
+}
+
+.commentaires__liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Commentaire décalé à droite avec un filet vertical doré à gauche */
+.commentaire {
+    margin: 0 0 var(--espace-m) var(--espace-l);
+    padding: var(--espace-xs) 0 var(--espace-xs) var(--espace-m);
+    border-left: 1px solid var(--couleur-accent);
+    animation: apparition var(--duree-apparition) var(--courbe) both;
+}
+
+.commentaire__auteur {
+    display: block;
+    margin-bottom: .25rem;
+}
+
+.commentaire__texte {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* « ← Retour » au-dessus du titre */
+.detail__retour {
+    margin-bottom: var(--espace-m);
+}
+
+/* Le pied du post seul : date à gauche, edit · delete? à droite */
+.post--seul .post__pied {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espace-s);
+}
+
+/* Date + delete? d'un commentaire */
+.commentaire__pied {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espace-s);
+    margin-top: .25rem;
+}
+
+.commentaire__date {
+    color: var(--couleur-secondaire);
+}
+
+/* Formulaire d'ajout de commentaire, aligné sur les commentaires */
+.commentaire-form {
+    display: grid;
+    gap: var(--espace-s);
+    margin: var(--espace-l) 0 0 var(--espace-l);
+}
+
+.commentaire-form textarea.champ {
+    min-height: 4rem;
+}
+
+.commentaire-form__pied {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+}
+
+.commentaire-form__erreur {
+    color: var(--couleur-danger);
+    font-size: .8125rem;
+}
+
+@media (max-width: 600px) {
+    .commentaire-form {
+        margin-left: var(--espace-s);
+    }
+
+    .commentaire {
+        margin-left: var(--espace-s);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   15. Espace utilisateur + bandeau admin
+   -------------------------------------------------------------------------- */
+.espace .post__texte {
+    margin-top: 0;
+}
+
+/* Bandeau admin sous le titre : état du compte + Suspendre / Réactiver */
+.espace__admin {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espace-s);
+    padding: var(--espace-s) 0;
+    border-top: 1px solid var(--couleur-filet);
+    border-bottom: 1px solid var(--couleur-filet);
+    margin-bottom: var(--espace-m);
+}
+
+.espace__admin form {
+    margin: 0;
+}
