@@ -11,8 +11,10 @@
  * @var list<array{categorie: string, total: float}> $repartition
  */
 $title = 'Dashboard';
+$breadcrumb = ['Dashboard' => null];
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
+include __DIR__ . '/partials/breadcrumb.php';
 
 $ecart = $total - $totalPrecedent;
 $signe = $ecart >= 0 ? '+' : '−';
@@ -20,6 +22,7 @@ $signe = $ecart >= 0 ? '+' : '−';
 
 <div class="card">
     <h1>Bonjour <?= htmlspecialchars($user['nom']) ?></h1>
+    <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">+ Ajouter une dépense</a>
 
     <form method="get" action="">
         <label for="period">Période</label>
