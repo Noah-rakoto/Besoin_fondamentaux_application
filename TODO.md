@@ -103,8 +103,8 @@
 - [x] Confirmation avant suppression
 - [x] Suppression logique (`deleted_at`), dépenses supprimées exclues de la liste et du tableau de bord
 - [x] Corbeille : liste, restauration, suppression définitive
-- [ ] Vérifier le propriétaire avant toute suppression / restauration
-- [ ] Journaliser l'action dans l'historique
+- [x] Vérifier le propriétaire avant toute suppression / restauration
+- [x] Journaliser l'action dans l'historique
 
 ### Tableau de bord (besoin 8)
 - [ ] 3 indicateurs : total du mois, comparaison avec le mois précédent, nombre de dépenses
