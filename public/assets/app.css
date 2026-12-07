@@ -11,14 +11,13 @@
    -------------------------------------------------------------------------- */
 :root {
     --largeur-contenu: 760px;   /* un peu plus large que Lightqi : tableaux de dépenses */
-    --hauteur-entete: 4.5rem;   /* la sidebar fixe se place juste dessous */
+    --hauteur-entete: 4.5rem;   /* le menu latéral fixe se place juste dessous */
+    --largeur-menu: 220px;
 }
 
 /* Page large : listes en tableau. Occupe la place à droite de la sidebar fixe (220px) */
 .page--large {
     --largeur-contenu: 1280px;
-    /* collé à la sidebar ; sur écran très large, centré dans l'espace libre */
-    margin-left: max(220px, calc(220px + (100% - 220px - 1280px) / 2));
     padding-inline: var(--espace-l);
 }
 
@@ -61,8 +60,10 @@ select option {
    2. En-tête
    -------------------------------------------------------------------------- */
 .entete {
-    position: relative;
-    z-index: 1;
+    position: sticky;   /* reste visible au défilement, aligné avec le menu latéral fixe */
+    top: 0;
+    z-index: 10;
+    background: var(--couleur-fond);
     height: var(--hauteur-entete);
     align-items: center;
     padding-block: 0;
@@ -77,9 +78,129 @@ select option {
     color: var(--couleur-secondaire);
 }
 
-@media (max-width: 600px) {
+/* Petits écrans : hauteur libre, le menu passe sous le logo */
+@media (max-width: 700px) {
     .entete {
-        padding-block: 0;
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        row-gap: var(--espace-xs);
+        padding-block: var(--espace-s);
+    }
+
+    .entete__logo {
+        font-size: 1.5rem;
+    }
+
+    .entete__nav {
+        flex-wrap: wrap;
+        gap: var(--espace-xs) var(--espace-m);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Menu latéral (partials/sidebar.php)
+   -------------------------------------------------------------------------- */
+.menu-lateral {
+    position: fixed;
+    top: var(--hauteur-entete);
+    left: 0;
+    bottom: 0;
+    width: var(--largeur-menu);
+    padding: var(--espace-l) var(--espace-m);
+    border-right: 1px solid var(--couleur-filet);
+    background: var(--couleur-fond);
+    overflow-y: auto;
+}
+
+.menu-lateral__nav {
+    display: grid;
+    gap: .15rem;
+}
+
+/* Lien : filet à gauche, doré quand c'est la page courante */
+.menu-lateral__lien {
+    display: block;
+    padding: .45rem 0 .45rem var(--espace-s);
+    border-left: 1px solid transparent;
+    color: var(--couleur-texte);
+    font-size: .9375rem;
+    font-weight: 300;
+    transition: color var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+
+.menu-lateral__lien:hover {
+    color: var(--couleur-accent);
+    border-left-color: var(--couleur-filet);
+}
+
+.menu-lateral__lien[aria-current="page"] {
+    border-left-color: var(--couleur-accent);
+    color: var(--couleur-texte);
+    font-weight: 500;
+}
+
+/* Titre de section, précédé d'un court filet doré (comme .page__titre) */
+.menu-lateral__titre {
+    margin: var(--espace-l) 0 var(--espace-xs) var(--espace-s);
+    color: var(--couleur-secondaire);
+}
+
+.menu-lateral__titre::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 1px;
+    margin-bottom: var(--espace-s);
+    background: var(--couleur-accent);
+}
+
+/* Page avec menu : à droite du menu ; centrée dans l'espace libre si l'écran est large */
+.page:has(> .menu-lateral) {
+    margin-left: max(var(--largeur-menu), calc(var(--largeur-menu) + (100% - var(--largeur-menu) - var(--largeur-contenu)) / 2));
+    margin-right: 0;
+}
+
+/* Petits écrans : le menu passe en haut de la page, en ligne */
+@media (max-width: 900px) {
+    .menu-lateral {
+        position: static;
+        width: auto;
+        margin: 0 0 var(--espace-l);
+        padding: 0 0 var(--espace-s);
+        border-right: 0;
+        border-bottom: 1px solid var(--couleur-filet);
+    }
+
+    .menu-lateral__nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espace-xs) var(--espace-m);
+    }
+
+    .menu-lateral__lien {
+        padding: .25rem 0;
+        border-left: 0;
+        border-bottom: 1px solid transparent;
+    }
+
+    .menu-lateral__lien[aria-current="page"] {
+        border-bottom-color: var(--couleur-accent);
+    }
+
+    .menu-lateral__titre {
+        flex-basis: 100%;
+        margin: var(--espace-xs) 0 0;
+    }
+
+    .menu-lateral__titre::before {
+        display: none;
+    }
+
+    .page:has(> .menu-lateral) {
+        margin-left: auto;
+        margin-right: auto;
     }
 }
 

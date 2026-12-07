@@ -11,7 +11,7 @@
  * @var list<array{categorie: string, total: float}> $repartition
  */
 $title = 'Dashboard';
-$breadcrumb = ['Dashboard' => null];
+$breadcrumb = ['Tableau de bord' => null];
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
 include __DIR__ . '/partials/breadcrumb.php';
