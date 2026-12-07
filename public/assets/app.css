@@ -19,6 +19,30 @@
     --largeur-contenu: 28rem;
 }
 
+/* Liste déroulante de formulaire : soulignée comme .champ, flèche taupe → or au focus
+   (Lightqi n'a que .pilule-select, prévu pour les filtres) */
+select.champ {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 1.75rem;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8178' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .25rem center;
+    cursor: pointer;
+}
+
+select.champ:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B89B5E' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+select.champ:invalid,
+form select:not([class]):invalid {
+    color: var(--couleur-secondaire);   /* option vide « — Choisir — » affichée en taupe */
+}
+
+select option {
+    background: var(--couleur-fond);
+    color: var(--couleur-texte);
+}
+
 /* --------------------------------------------------------------------------
    2. En-tête
    -------------------------------------------------------------------------- */
@@ -117,6 +141,50 @@ form input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="r
     font: inherit;
     font-weight: 300;
     transition: border-color var(--duree) var(--courbe);
+}
+
+form select:not([class]) {
+    display: block;
+    width: 100%;
+    padding: .6rem 1.75rem .6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8178' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .25rem center;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 300;
+    cursor: pointer;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+form select:not([class]):focus {
+    outline: none;
+    border-bottom-color: var(--couleur-accent);
+}
+
+/* Barres de filtres (formulaires GET : recherche, période) : champs en ligne */
+form[method="get"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs) var(--espace-s);
+}
+
+form[method="get"] input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+form[method="get"] select:not([class]) {
+    width: auto;
+    min-width: 10rem;
+}
+
+form[method="get"] > label {
+    color: var(--couleur-secondaire);
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
 }
 
 form input:not([class]):focus {
