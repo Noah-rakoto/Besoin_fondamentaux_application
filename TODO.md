@@ -101,7 +101,7 @@
 
 ### Suppression (besoin 7)
 - [x] Confirmation avant suppression
-- [ ] Suppression logique (`deleted_at`), dépenses supprimées exclues de la liste et du tableau de bord
+- [x] Suppression logique (`deleted_at`), dépenses supprimées exclues de la liste et du tableau de bord
 - [ ] Corbeille : liste, restauration, suppression définitive
 - [ ] Vérifier le propriétaire avant toute suppression / restauration
 - [ ] Journaliser l'action dans l'historique
