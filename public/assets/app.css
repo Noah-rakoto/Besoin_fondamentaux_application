@@ -14,9 +14,23 @@
     --hauteur-entete: 4.5rem;   /* la sidebar fixe se place juste dessous */
 }
 
+/* Page large : listes en tableau. Occupe la place à droite de la sidebar fixe (220px) */
+.page--large {
+    --largeur-contenu: 1280px;
+    /* collé à la sidebar ; sur écran très large, centré dans l'espace libre */
+    margin-left: max(220px, calc(220px + (100% - 220px - 1280px) / 2));
+    padding-inline: var(--espace-l);
+}
+
 /* Page étroite : connexion, inscription */
 .page--etroite {
     --largeur-contenu: 28rem;
+}
+
+/* Texte d'aide sous un champ (Lightqi n'en a pas) */
+.formulaire__aide {
+    color: var(--couleur-secondaire);
+    font-size: .8125rem;
 }
 
 /* Liste déroulante de formulaire : soulignée comme .champ, flèche taupe → or au focus

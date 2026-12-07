@@ -9,6 +9,7 @@
  * @var string|null $success                message after a deletion
  */
 $title = 'Catégories';
+$pageClass = 'page--large';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
 $breadcrumb = ['Administration' => null, 'Catégories' => null];

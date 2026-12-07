@@ -21,6 +21,7 @@
  * @var string|null $error    message when something went wrong
  */
 $title = 'Mes dépenses';
+$pageClass = 'page--large';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
 $breadcrumb = ['Mes dépenses' => null];
