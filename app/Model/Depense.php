@@ -414,4 +414,57 @@ class Depense
 
         return [$where, $params];
     }
+
+    /**
+     * Total de toutes les dépenses (tous les utilisateurs) entre $debut (inclus) et $fin (exclue).
+     */
+    public function findTotalPeriode(string $debut, string $fin): float
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COALESCE(SUM(amount), 0) AS total FROM depense
+             WHERE deleted_at IS NULL AND date_depense >= :debut AND date_depense < :fin'
+        );
+        $stmt->execute([':debut' => $debut, ':fin' => $fin]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return is_array($row) ? (float) $row['total'] : 0.0;
+    }
+
+    /**
+     * Nombre de dépenses (tous les utilisateurs) entre $debut (inclus) et $fin (exclue).
+     */
+    public function findNbDepensePeriode(string $debut, string $fin): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) AS nb FROM depense
+             WHERE deleted_at IS NULL AND date_depense >= :debut AND date_depense < :fin'
+        );
+        $stmt->execute([':debut' => $debut, ':fin' => $fin]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return is_array($row) ? (int) $row['nb'] : 0;
+    }
+
+    /**
+     * Total par catégorie (tous les utilisateurs) entre $debut (inclus) et $fin (exclue), plus gros d'abord.
+     *
+     * @return list<array{categorie: string, total: float}>
+     */
+    public function findRepartitionParCategorie(string $debut, string $fin): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT c.name AS categorie, COALESCE(SUM(d.amount), 0) AS total
+             FROM depense d
+             JOIN categories c ON c.id_category = d.id_category
+             WHERE d.deleted_at IS NULL
+               AND d.date_depense >= :debut
+               AND d.date_depense < :fin
+             GROUP BY c.id_category, c.name
+             ORDER BY total DESC'
+        );
+        $stmt->execute([':debut' => $debut, ':fin' => $fin]);
+        $rows = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $rows[] = ['categorie' => (string) $r['categorie'], 'total' => (float) $r['total']];
+        }
+        return $rows;
+    }
 }
