@@ -25,7 +25,6 @@ $currentUser = $_SESSION['user'] ?? null;
     <header class="entete">
         <a class="entete__logo" href="<?= htmlspecialchars($base_url) ?>">Suivi de dépenses</a>
         <nav class="entete__nav" aria-label="Menu principal">
-            <a class="entete__lien" href="<?= htmlspecialchars($base_url) ?>">Accueil</a>
             <?php if ($currentUser !== null && ($currentUser['role'] ?? null) === 'admin'): ?>
                 <a class="entete__lien" href="<?= htmlspecialchars($base_url) ?>dashboard">Tableau de bord</a>
             <?php endif; ?>

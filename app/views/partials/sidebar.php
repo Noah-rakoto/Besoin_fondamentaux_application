@@ -7,7 +7,7 @@
  * @var string|null $role
  */
 
-// Chemin courant sans le base_url : '' (accueil), 'depense', 'admin/categories/list'…
+// Chemin courant sans le base_url : 'depense', 'admin/categories/list'…
 $cheminComplet = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
 $cheminCourant = trim(
     str_starts_with($cheminComplet, $base_url) ? substr($cheminComplet, strlen($base_url)) : $cheminComplet,
@@ -16,7 +16,6 @@ $cheminCourant = trim(
 
 // [libellé, chemin, motif des pages où le lien est actif]
 $liensMenu = [
-    ['Accueil', '', '#^$#'],
     ['Mes dépenses', 'depense', '#^depense(/|$)#'],
     ['Corbeille', 'corbeille', '#^corbeille(/|$)#'],
     ['Mon profil', 'profile', '#^profile(/|$)#'],

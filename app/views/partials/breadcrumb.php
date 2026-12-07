@@ -4,14 +4,14 @@
  *   <?php $breadcrumb = ['Mon profil' => 'profile', 'Modifier' => null];
  *         include __DIR__ . '/partials/breadcrumb.php'; ?>
  *
- * "Accueil" is always added first. Keys are labels, values are paths relative
- * to $base_url (null = no link). The last item is the current page.
+ * Keys are labels, values are paths relative to $base_url (null = no link).
+ * The last item is the current page.
  *
  * @var string $base_url
  * @var string $csp_nonce
  * @var array<string, string|null>|null $breadcrumb
  */
-$crumbs = ['Accueil' => ''] + ($breadcrumb ?? []);
+$crumbs = $breadcrumb ?? [];
 $lastLabel = array_key_last($crumbs);
 ?>
 <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
