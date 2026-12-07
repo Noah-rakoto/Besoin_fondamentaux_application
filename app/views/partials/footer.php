@@ -16,7 +16,11 @@
 
     // Anti double envoi : on désactive le bouton dès que le formulaire part.
     document.querySelectorAll('form[method="post"]').forEach(function (form) {
-        form.addEventListener('submit', function () {
+        form.addEventListener('submit', function (event) {
+            // Envoi annulé (ex. "Annuler" sur un confirm) → on laisse le bouton actif.
+            if (event.defaultPrevented) {
+                return;
+            }
             form.querySelectorAll('button[type="submit"]').forEach(function (btn) {
                 btn.disabled = true;
                 btn.textContent = 'Envoi…';
