@@ -100,7 +100,7 @@ class DepenseController
     public function showAddDepense(): void
     {
         $retour = $this->nettoyerRetour((string) ($this->app->request()->query['retour'] ?? ''));
-        $this->renderForm(null, ['date_depense' => date('Y-m-d')], [], $retour);
+        $this->renderForm(null, ['date_depense' => date('Y-m-d')], [], null, $retour);
     }
 
     /**
@@ -145,7 +145,8 @@ class DepenseController
             return;
         }
 
-        $this->renderForm($depense, $depense, []);
+        $retour = $this->nettoyerRetour((string) ($this->app->request()->query['retour'] ?? ''));
+        $this->renderForm($depense, $depense, [],null, $retour);
     }
 
     /**
