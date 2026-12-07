@@ -233,7 +233,7 @@ h1:not([class]) {
 
 .card p + p,
 .card p + form,
-.card form + p {
+.card > form + p {
     margin-top: var(--espace-s);
 }
 
@@ -362,6 +362,111 @@ main button:not([class]):hover {
 main button:not([class]):disabled {
     opacity: .5;
     cursor: wait;
+}
+
+/* Zone d'actions des formulaires POST : air au-dessus du bouton,
+   « Annuler » à côté en lien discret (comme .formulaire__actions) */
+form[method="post"] .field + button,
+form[method="post"] .field + .hint + button {
+    margin-top: var(--espace-s);
+}
+
+form[method="post"] button + a {
+    display: inline-block;
+    margin-left: var(--espace-m);
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+form[method="post"] button + a:hover {
+    color: var(--couleur-texte);
+}
+
+/* Lien après un formulaire (« ← Retour au profil », « Déjà un compte ? ») */
+.card > form + p {
+    margin-top: var(--espace-l);
+}
+
+/* Formulaire de suppression sous le formulaire principal : zone séparée par un filet */
+.card > form + form[data-confirm] {
+    margin-top: var(--espace-l);
+    padding-top: var(--espace-l);
+    border-top: 1px solid var(--couleur-filet);
+}
+
+/* Bouton d'une action lourde : contour rouge, plein au survol (comme .bouton--danger) */
+main form[data-confirm] button:not([class]),
+main .btn-danger {
+    background: transparent;
+    border: 1px solid var(--couleur-danger);
+    color: var(--couleur-danger);
+}
+
+main form[data-confirm] button:not([class]):hover,
+main .btn-danger:hover {
+    background: var(--couleur-danger);
+    border-color: var(--couleur-danger);
+    color: var(--couleur-fond);
+    filter: none;
+}
+
+/* Boutons dans les tableaux : plus petits, alignés, espacés */
+/* <div class="actions"> dans la cellule (corbeille) */
+main td .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs);
+}
+
+/* <td class="actions"> (catégories) : la cellule reste une cellule, on espace ses enfants */
+main td.actions > * + * {
+    margin-left: var(--espace-xs);
+}
+
+main td form {
+    display: inline;
+    margin: 0;
+}
+
+main td button:not([class]),
+main td .btn-danger,
+main td .btn-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .9rem;
+    border-radius: var(--rayon);
+    font: inherit;
+    font-size: .8125rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+
+main td button:not([class]) {
+    border: 1px solid var(--couleur-texte);
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+main td button:not([class]):hover {
+    border-color: var(--couleur-accent);
+    background: transparent;
+    color: var(--couleur-accent);
+}
+
+main td .btn-edit {
+    border: 1px solid var(--couleur-filet);
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+main td .btn-edit:hover {
+    border-color: var(--couleur-accent);
+    background: transparent;
+    color: var(--couleur-accent);
 }
 
 /* Messages : icône + texte, jamais la couleur seule */
