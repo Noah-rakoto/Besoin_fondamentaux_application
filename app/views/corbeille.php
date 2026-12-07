@@ -152,14 +152,4 @@ $formatDate = static function (string $value, string $format): string {
         </table>
     <?php endif; ?>
 </div>
-<script nonce="<?= htmlspecialchars($csp_nonce) ?>">
-    // Chaque formulaire qui a data-confirm demande une confirmation avant d'être envoyé
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (!confirm(form.dataset.confirm)) {
-                event.preventDefault();
-            }
-        });
-    });
-</script>
 <?php include __DIR__ . '/partials/footer.php'; ?>

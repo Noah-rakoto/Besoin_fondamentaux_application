@@ -8,7 +8,7 @@
 <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
     .sidebar {
         position: fixed;
-        top: 61px;
+        top: var(--hauteur-entete);
         left: 0;
         bottom: 0;
         width: 220px;
@@ -33,9 +33,9 @@
         transition: background 0.15s, border-color 0.15s;
     }
     .sidebar nav a:hover {
-        background: rgba(61, 139, 253, 0.1);
+        background: rgba(184, 155, 94, 0.1);
         border-left-color: var(--accent);
-        color: #fff;
+        color: var(--text);
         text-decoration: none;
     }
     .sidebar nav a:focus-visible {
