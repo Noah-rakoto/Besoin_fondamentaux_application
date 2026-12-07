@@ -112,11 +112,12 @@ class DepenseController
 
         $model = new Depense($this->db);
         $old = $this->lireSaisie();
+        $retour = $this->nettoyerRetour((string) ($this->app->request()->data->retour ?? ''));
 
         $errors = $model->valider($old);
         if ($errors !== []) {
             $this->app->response()->status(422);
-            $this->renderForm(null, $old, $errors);
+            $this->renderForm(null, $old, $errors, null, $retour);
             return;
         }
 
@@ -124,12 +125,12 @@ class DepenseController
             $model->creer($id_user, $old);
         } catch (\Throwable $e) {
             $this->app->response()->status(500);
-            $this->renderForm(null, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.']);
+            $this->renderForm(null, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'], null, $retour);
             return;
         }
 
         $this->flash->success('Dépense ajoutée.');
-        $this->app->redirect('/depense');
+        $this->app->redirect($this->urlListe($retour));
     }
 
     /**
@@ -157,6 +158,7 @@ class DepenseController
         $user = $_SESSION['user'];
         $id_user = (int) $user['id_user'];
         $model = new Depense($this->db);
+        $retour = $this->nettoyerRetour((string) ($this->app->request()->data->retour ?? ''));
 
         // Vérifier le propriétaire AVANT toute écriture
         $depense = $model->findById((int) $id, $id_user);
@@ -170,7 +172,7 @@ class DepenseController
         $errors = $model->valider($old);
         if ($errors !== []) {
             $this->app->response()->status(422);
-            $this->renderForm($depense, $old, $errors);
+            $this->renderForm($depense, $old, $errors, null, $retour);
             return;
         }
 
@@ -178,12 +180,12 @@ class DepenseController
             $model->modifier($depense, $id_user, $old);
         } catch (\Throwable $e) {
             $this->app->response()->status(500);
-            $this->renderForm($depense, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.']);
+            $this->renderForm($depense, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'], null, $retour);
             return;
         }
 
         $this->flash->success('Dépense modifiée.');
-        $this->app->redirect('/depense');
+        $this->app->redirect($this->urlListe($retour));
     }
 
     /**
@@ -194,12 +196,13 @@ class DepenseController
     {
         $id_user = (int) $_SESSION['user']['id_user'];
         $model = new Depense($this->db);
+        $retour = $this->nettoyerRetour((string) ($this->app->request()->data->retour ?? ''));
 
         try {
             $supprimee = $model->supprimer((int) $id, $id_user);
         } catch (\PDOException $e) {
             $this->flash->error('Impossible de supprimer la dépense, veuillez réessayer plus tard.');
-            $this->app->redirect('/depense');
+            $this->app->redirect($this->urlListe($retour));
             return;
         }
 
@@ -209,7 +212,7 @@ class DepenseController
         }
 
         $this->flash->success('Dépense déplacée dans la corbeille.');
-        $this->app->redirect('/depense');
+        $this->app->redirect($this->urlListe($retour));
     }
 
     /**
