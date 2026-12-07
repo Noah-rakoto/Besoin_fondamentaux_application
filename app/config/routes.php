@@ -73,7 +73,9 @@ $router->group('', function (Router $router) {
     }, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
+ 
 
+// 404: the URL does not exist
 $app->map('notFound', function () use ($app) {
     $html = $app->view()->fetch('error', ['code' => 404]);
     $response = $app->response();
