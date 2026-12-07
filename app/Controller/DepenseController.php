@@ -99,7 +99,8 @@ class DepenseController
      */
     public function showAddDepense(): void
     {
-        $this->renderForm(null, ['date_depense' => date('Y-m-d')], []);
+        $retour = $this->nettoyerRetour((string) ($this->app->request()->query['retour'] ?? ''));
+        $this->renderForm(null, ['date_depense' => date('Y-m-d')], [], $retour);
     }
 
     /**
@@ -232,8 +233,9 @@ class DepenseController
      * @param array<string, mixed> $old      valeurs à afficher dans les champs
      * @param array<string, string> $errors
      * @param array<int, array<string, mixed>>|null $categories
+     * @param string $retour
      */
-    private function renderForm(?array $depense, array $old, array $errors, ?array $categories = null): void
+    private function renderForm(?array $depense, array $old, array $errors, ?array $categories = null, string $retour = ''): void
     {
         $user = $_SESSION['user'];
         $this->app->render('depense_form', [
@@ -243,6 +245,8 @@ class DepenseController
             'old' => $old,
             'errors' => $errors,
             'categories' => $categories ?? (new Categories($this->db))->findAll(),
+            'retour' => $retour,
+
         ]);
     }
 
