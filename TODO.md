@@ -87,7 +87,7 @@
 - [x] Tri par colonne en SQL (pas seulement sur la page courante), colonnes autorisées en liste blanche
 - [x] Recherche sur le libellé
 - [x] Filtres : catégorie, période (du / au)
-- [ ] Filtres, tri et page gardés dans l'URL (conservés au retour)
+- [x] Filtres, tri et page gardés dans l'URL (conservés au retour)
 - [x] État « liste vide » (tester avec Carol)
 - [x] Total des dépenses affichées
 
@@ -96,7 +96,7 @@
 - [x] Dépense + catégorie en **une** requête (jointure, pas de N+1)
 - [x] 404 si l'id n'existe pas **ou** appartient à un autre utilisateur (tester Bob → dépense d'Alice)
 - [x] Historique des modifications (`depense_historique`)
-- [ ] Boutons modifier / supprimer, lien retour vers la liste (avec ses filtres)
+- [x] Boutons modifier / supprimer, lien retour vers la liste (avec ses filtres)
 
 ### Formulaire (besoin 6)
 
@@ -107,7 +107,7 @@
 - [x] Saisie conservée après une erreur
 - [x] Valeur par défaut : date du jour
 - [x] Anti double envoi (redirection après `POST`, bouton désactivé)
-- [ ] Bouton Annuler
+- [x] Bouton Annuler
 - [x] Écrire une ligne dans l'historique à chaque création / modification
 
 ### Suppression (besoin 7)
