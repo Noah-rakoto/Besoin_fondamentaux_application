@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lightqi UI — démo</title>
+  <link rel="stylesheet" href="./lightqi.css">
+  <style>
+    /* Démo uniquement */
+    .demo-label { margin: var(--espace-xl) 0 var(--espace-s); color: var(--couleur-secondaire); }
+    .demo-row { display: flex; flex-wrap: wrap; gap: var(--espace-s); align-items: center; }
+  </style>
+</head>
+<body>
+  <header class="entete">
+    <a class="entete__logo" href="#">lightqi</a>
+    <nav class="entete__nav" aria-label="Menu principal">
+      <a class="entete__lien" href="#">Accueil</a>
+      <a class="entete__lien" href="#">Mon espace</a>
+      <form class="entete__form" onsubmit="return false"><button class="entete__lien" type="submit">Logout</button></form>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1 class="page__titre">Share your thoughts</h1>
+
+    <!-- Zone d'écriture -->
+    <form class="partage" onsubmit="event.preventDefault()">
+      <label class="visuellement-cache" for="texte">Votre publication</label>
+      <textarea class="champ" id="texte" name="texte" placeholder="Write here..."></textarea>
+      <div class="partage__pied">
+        <label class="lien-discret partage__joindre partage__joindre--actif">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5L10.5 18a2 2 0 0 1-3-3L15 7.5"/></svg>
+          Joindre un fichier
+          <input class="partage__fichier" type="file" name="fichier">
+        </label>
+        <button class="bouton" type="submit">send</button>
+      </div>
+    </form>
+
+    <!-- Filtres : <form data-auto-submit> s'envoie au changement -->
+    <form class="filtres" onsubmit="event.preventDefault()" data-auto-submit>
+      <label class="filtres__libelle" for="filtre">Filtre :</label>
+      <select class="pilule-select" id="filtre" name="filtre">
+        <option value="">Choisir…</option>
+        <optgroup label="Période">
+          <option>Dernières 24 h</option>
+          <option>7 derniers jours</option>
+        </optgroup>
+      </select>
+      <label class="pilule"><input class="pilule__radio" type="radio" name="tri" value="desc" checked><span class="pilule__texte">desc</span></label>
+      <label class="pilule"><input class="pilule__radio" type="radio" name="tri" value="asc"><span class="pilule__texte">asc</span></label>
+    </form>
+
+    <!-- Posts -->
+    <ul class="posts">
+      <li class="post">
+        <a class="post__auteur capitales post__auteur--moi" href="#">IT's YOU !!!</a>
+        <a class="post__lien" href="#"><p class="post__texte">Un paragraphe de texte descriptif.</p></a>
+        <div class="post__pied">
+          <time class="post__date capitales">22 mars 2026</time>
+          <span class="actions">
+            <a class="lien-modifier" href="#">edit</a>
+            <form class="form-supprimer" onsubmit="event.preventDefault()" data-confirm="Supprimer cette publication ?">
+              <button class="lien-supprimer" type="submit">delete?</button>
+            </form>
+          </span>
+        </div>
+      </li>
+      <li class="post">
+        <a class="post__auteur capitales" href="#">rakoto</a>
+        <a class="post__lien" href="#"><p class="post__texte">Le lait au chocolat vient des vaches marron.</p></a>
+        <div class="post__pied"><time class="post__date capitales">1 janvier 2025</time></div>
+      </li>
+    </ul>
+
+    <p class="capitales demo-label">Liste vide</p>
+    <p class="vide">Aucune publication</p>
+
+    <p class="capitales demo-label">Boutons, liens, états</p>
+    <div class="demo-row">
+      <button class="bouton" type="button">Enregistrer</button>
+      <button class="bouton bouton--contour" type="button">Annuler</button>
+      <button class="bouton bouton--danger" type="button">Suspendre</button>
+      <button class="bouton" type="button" disabled>Envoi…</button>
+      <a class="lien-discret" href="#">← Retour</a>
+      <span class="etat">actif</span>
+      <span class="etat etat--danger">suspendu</span>
+    </div>
+
+    <p class="capitales demo-label">Messages</p>
+    <div class="message message--succes" role="status">
+      <span aria-hidden="true">✓</span>
+      <p class="message__texte">Publication enregistrée.</p>
+      <button class="message__fermer" type="button" aria-label="Fermer">×</button>
+    </div>
+    <div class="message message--erreur" role="alert">
+      <span aria-hidden="true">✕</span>
+      <p class="message__texte">Email ou mot de passe incorrect.</p>
+      <button class="message__fermer" type="button" aria-label="Fermer">×</button>
+    </div>
+
+    <p class="capitales demo-label">Formulaire</p>
+    <form class="formulaire" onsubmit="event.preventDefault()">
+      <div class="formulaire__groupe">
+        <label class="formulaire__libelle capitales" for="email">Email</label>
+        <input class="champ" type="email" id="email" placeholder="toi@exemple.mg">
+      </div>
+      <div class="formulaire__groupe">
+        <label class="formulaire__libelle capitales" for="username">Username</label>
+        <input class="champ champ--erreur" id="username" value="Jared67">
+        <p class="formulaire__erreur">Ce username est déjà pris.</p>
+      </div>
+      <div class="formulaire__actions">
+        <button class="bouton" type="submit">Se connecter</button>
+        <div class="formulaire__liens"><a href="#">Créer un compte</a><a href="#">Mot de passe oublié ?</a></div>
+      </div>
+    </form>
+
+    <section class="commentaires">
+      <h2 class="commentaires__titre capitales">Commentaires</h2>
+      <ul class="commentaires__liste">
+        <li class="commentaire">
+          <span class="commentaire__auteur capitales">Juuan69</span>
+          <p class="commentaire__texte">eee no</p>
+          <div class="commentaire__pied">
+            <time class="commentaire__date capitales">14 février 2025</time>
+            <form class="form-supprimer" onsubmit="event.preventDefault()" data-confirm="Supprimer ce commentaire ?">
+              <button class="lien-supprimer" type="submit">delete?</button>
+            </form>
+          </div>
+        </li>
+      </ul>
+      <form class="commentaire-form" onsubmit="event.preventDefault()">
+        <textarea class="champ" placeholder="Write a comment..."></textarea>
+        <div class="commentaire-form__pied"><span></span><button class="bouton" type="submit">send</button></div>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="./lightqi.js"></script>
+</body>
+</html>
