@@ -7,6 +7,7 @@
  * @var array<string, mixed> $old     valeurs affichées (base ou saisie avant l'erreur)
  * @var array<string, string> $errors messages par champ (id_category, amount, label, date_depense, global)
  * @var array<int, array{id_category: int, name: string}> $categories
+ * @var string $csp_nonce
  */
 $estCreation = $depense === null;
 $title = $estCreation ? 'Ajouter une dépense' : 'Modifier une dépense';
@@ -81,10 +82,21 @@ $fieldError = static function (string $champ) use ($errors): string {
     </form>
 
     <?php if ($depense !== null): ?>
-        <form method="post" action="<?= htmlspecialchars($base_url) ?>depense/<?= (int) $depense['id_depense'] ?>/delete">
+        <form method="post" action="<?= htmlspecialchars($base_url) ?>depense/<?= (int) $depense['id_depense'] ?>/delete"
+        data-confirm="Supprimer la depense « <?= htmlspecialchars($depense['label']) ?> » ?">
             <?php include __DIR__ . '/partials/csrf.php'; ?>
             <button type="submit">Supprimer cette dépense</button>
         </form>
     <?php endif; ?>
 </div>
+<script nonce="<?= htmlspecialchars($csp_nonce) ?>">
+    // Chaque formulaire qui a data-confirm demande une confirmation avant d'être envoyé
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!confirm(form.dataset.confirm)) {
+                event.preventDefault(); // "Annuler" → on n'envoie pas le formulaire
+            }
+        });
+    });
+</script>
 <?php include __DIR__ . '/partials/footer.php'; ?>
