@@ -100,7 +100,7 @@
 - [x] Écrire une ligne dans l'historique à chaque création / modification
 
 ### Suppression (besoin 7)
-- [ ] Confirmation avant suppression
+- [x] Confirmation avant suppression
 - [ ] Suppression logique (`deleted_at`), dépenses supprimées exclues de la liste et du tableau de bord
 - [ ] Corbeille : liste, restauration, suppression définitive
 - [ ] Vérifier le propriétaire avant toute suppression / restauration
