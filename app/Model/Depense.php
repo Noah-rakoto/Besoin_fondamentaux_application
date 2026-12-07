@@ -467,4 +467,56 @@ class Depense
         }
         return $rows;
     }
+
+    /**
+     * Total par jour ('2026-12-07') ou par mois ('2026-12') entre $debut (inclus) et $fin (exclue),
+     * tous les utilisateurs. Les créneaux sans dépense sont absents (le contrôleur les complète).
+     *
+     * @param 'jour'|'mois' $granularite
+     * @return array<string, float> clé du créneau => total
+     */
+    public function findTotauxParCreneau(string $debut, string $fin, string $granularite): array
+    {
+        // Longueur du préfixe de date : choisie dans une liste fermée, jamais venue de l'utilisateur
+        $longueur = $granularite === 'mois' ? 7 : 10;
+        $stmt = $this->pdo->prepare(
+            "SELECT SUBSTR(date_depense, 1, $longueur) AS creneau, COALESCE(SUM(amount), 0) AS total
+             FROM depense
+             WHERE deleted_at IS NULL AND date_depense >= :debut AND date_depense < :fin
+             GROUP BY creneau
+             ORDER BY creneau"
+        );
+        $stmt->execute([':debut' => $debut, ':fin' => $fin]);
+        $totaux = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $totaux[(string) $r['creneau']] = (float) $r['total'];
+        }
+        return $totaux;
+    }
+
+    /**
+     * Les $limite utilisateurs qui ont le plus dépensé entre $debut (inclus) et $fin (exclue).
+     *
+     * @return list<array{nom: string, total: float, nb: int}>
+     */
+    public function findTopUtilisateurs(string $debut, string $fin, int $limite = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT u.nom AS nom, COALESCE(SUM(d.amount), 0) AS total, COUNT(*) AS nb
+             FROM depense d
+             JOIN users u ON u.id_user = d.id_user
+             WHERE d.deleted_at IS NULL
+               AND d.date_depense >= :debut
+               AND d.date_depense < :fin
+             GROUP BY u.id_user, u.nom
+             ORDER BY total DESC, u.nom
+             LIMIT ' . max(1, $limite)
+        );
+        $stmt->execute([':debut' => $debut, ':fin' => $fin]);
+        $rows = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $rows[] = ['nom' => (string) $r['nom'], 'total' => (float) $r['total'], 'nb' => (int) $r['nb']];
+        }
+        return $rows;
+    }
 }

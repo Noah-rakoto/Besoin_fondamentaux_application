@@ -81,11 +81,11 @@ class AuthController
             'nom' => $user['nom'],
             'role' => $user['role'],
         ];
-        // Everyone goes to / until the dashboard exists
+        // Admin → tableau de bord, utilisateur → ses dépenses
         if ($user['role'] === 'admin') {
             $this->app->redirect('/dashboard');
         } else {
-            $this->app->redirect('/');
+            $this->app->redirect('/depense');
         }
     }
 

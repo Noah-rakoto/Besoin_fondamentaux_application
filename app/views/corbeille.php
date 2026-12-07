@@ -7,6 +7,7 @@
  * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}> $depenses
  */
 $title = 'Corbeille';
+$pageClass = 'page--large';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
 $breadcrumb = ['Mes dépenses' => 'depense', 'Corbeille' => null];
@@ -152,14 +153,4 @@ $formatDate = static function (string $value, string $format): string {
         </table>
     <?php endif; ?>
 </div>
-<script nonce="<?= htmlspecialchars($csp_nonce) ?>">
-    // Chaque formulaire qui a data-confirm demande une confirmation avant d'être envoyé
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (!confirm(form.dataset.confirm)) {
-                event.preventDefault();
-            }
-        });
-    });
-</script>
 <?php include __DIR__ . '/partials/footer.php'; ?>

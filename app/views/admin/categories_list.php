@@ -9,6 +9,7 @@
  * @var string|null $success                message after a deletion
  */
 $title = 'Catégories';
+$pageClass = 'page--large';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
 $breadcrumb = ['Administration' => null, 'Catégories' => null];
@@ -155,14 +156,4 @@ $errors = $errors ?? [];
         </table>
     <?php endif; ?>
 </div>
-<script nonce="<?= htmlspecialchars($csp_nonce) ?>">
-    // Chaque formulaire qui a data-confirm demande une confirmation avant d'être envoyé
-    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            if (!confirm(form.dataset.confirm)) {
-                event.preventDefault(); // "Annuler" → on n'envoie pas le formulaire
-            }
-        });
-    });
-</script>
 <?php include __DIR__ . '/../partials/footer.php'; ?>

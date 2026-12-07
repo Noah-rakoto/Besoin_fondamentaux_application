@@ -11,24 +11,23 @@
  * @var string $dir
  * @var int $nbPages
  * @var int $page
+ * @var int $nbTotal  nombre de dépenses correspondant aux filtres (toutes pages)
+ * @var float $total  somme des montants correspondant aux filtres (toutes pages)
  * @var string $base_url
+ * @var string $retour  état de la liste (filtres, tri, page) en query string
  * @var string $csp_nonce
  * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>|null $depenses
  * @var string|null $success  message after an add / edit / delete
  * @var string|null $error    message when something went wrong
  */
 $title = 'Mes dépenses';
+$pageClass = 'page--large';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
 $breadcrumb = ['Mes dépenses' => null];
 include __DIR__ . '/partials/breadcrumb.php';
 
 $depenses = $depenses ?? [];
-
-$total = 0.0;
-foreach ($depenses as $d) {
-    $total += (float) $d['amount'];
-}
 
 /** Format an amount as "1 234,50". */
 $formatAmount = static function (float $amount): string {
@@ -43,6 +42,9 @@ $filtres = [
     'date_debut' => $date_debut,
     'date_fin' => $date_fin,
 ];
+
+// Ajouté aux liens Ajouter / Modifier pour revenir sur la même vue de la liste.
+$paramRetour = $retour !== '' ? '?retour=' . urlencode($retour) : '';
 
 $filtreActif = $recherche !== '' || $id_category !== null || $date_debut !== '' || $date_fin !== '';
 $urlSansFiltre = $base_url . 'depense?' . http_build_query(['sort' => $sort, 'dir' => $dir]);
@@ -144,7 +146,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
 <div class="card">
     <div class="list-header">
         <h1>Mes dépenses</h1>
-        <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">+ Ajouter une dépense</a>
+        <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">+ Ajouter une dépense</a>
 
         <form method="get" action="<?= htmlspecialchars($base_url) ?>depense" class="search">
             <input type="search" name="recherche"
@@ -190,12 +192,11 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                 <a class="btn-link" href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer les filtres</a>
             <?php else: ?>
                 <p class="muted">Vous n'avez encore aucune dépense.</p>
-                <a class="btn-link" href="<?= htmlspecialchars($base_url) ?>depense/add">Ajouter ma première dépense</a>
             <?php endif; ?>
         </div>
     <?php else: ?>
         <p class="summary">
-            <?= count($depenses) ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
+            <?= $nbTotal ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
         </p>
 
         <table class="table">
@@ -216,7 +217,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                         <td><?= htmlspecialchars($d['label']) ?></td>
                         <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
                         <td class="num"><?= $formatAmount((float) $d['amount']) ?></td>
-                        <td><a href="<?= htmlspecialchars($base_url) ?>depense/<?= (int) $d['id_depense'] ?>/edit">Modifier</a></td>
+                        <td><a href="<?= htmlspecialchars($base_url . 'depense/' . (int) $d['id_depense'] . '/edit' . $paramRetour) ?>">Modifier</a></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

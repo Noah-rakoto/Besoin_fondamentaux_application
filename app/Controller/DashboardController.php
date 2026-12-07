@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Model\Depense;
+use App\Utils\Graphe;
 use App\Utils\Periode;
 use flight\Engine;
 use flight\database\SimplePdo;
@@ -21,7 +22,7 @@ class DashboardController
     /**
      * Données du tableau de bord pour une période (tous les utilisateurs).
      *
-     * @return array{periode: Periode, total: float, totalPrecedent: float, nbdepense: int, repartition: list<array{categorie: string, total: float}>}
+     * @return array{periode: Periode, total: float, totalPrecedent: float, nbdepense: int, repartition: list<array{categorie: string, total: float}>, evolution: list<array{cle: string, court: string, libelle: string, total: float}>, topUtilisateurs: list<array{nom: string, total: float, nb: int}>}
      */
     public function donnees(Periode $periode): array
     {
@@ -33,6 +34,11 @@ class DashboardController
             'totalPrecedent' => $modele->findTotalPeriode($periode->precDebut, $periode->precFin),
             'nbdepense' => $modele->findNbDepensePeriode($periode->debut, $periode->fin),
             'repartition' => $modele->findRepartitionParCategorie($periode->debut, $periode->fin),
+            'evolution' => Graphe::serie(
+                $periode->creneaux(),
+                $modele->findTotauxParCreneau($periode->debut, $periode->fin, $periode->granularite)
+            ),
+            'topUtilisateurs' => $modele->findTopUtilisateurs($periode->debut, $periode->fin, 5),
         ];
     }
 

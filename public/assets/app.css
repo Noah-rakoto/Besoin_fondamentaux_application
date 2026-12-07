@@ -1,0 +1,862 @@
+/* ==========================================================================
+   Styles du projet, chargés après lightqi.css
+     1. Réglages Lightqi propres au projet
+     2. En-tête
+     3. Transition : anciennes classes des pages pas encore migrées
+        (à supprimer quand toutes les vues utiliseront les classes Lightqi)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Réglages
+   -------------------------------------------------------------------------- */
+:root {
+    --largeur-contenu: 760px;   /* un peu plus large que Lightqi : tableaux de dépenses */
+    --hauteur-entete: 4.5rem;   /* le menu latéral fixe se place juste dessous */
+    --largeur-menu: 220px;
+}
+
+/* Page large : listes en tableau. Occupe la place à droite de la sidebar fixe (220px) */
+.page--large {
+    --largeur-contenu: 1280px;
+    padding-inline: var(--espace-l);
+}
+
+/* Page étroite : connexion, inscription */
+.page--etroite {
+    --largeur-contenu: 28rem;
+}
+
+/* Texte d'aide sous un champ (Lightqi n'en a pas) */
+.formulaire__aide {
+    color: var(--couleur-secondaire);
+    font-size: .8125rem;
+}
+
+/* Liste déroulante de formulaire : soulignée comme .champ, flèche taupe → or au focus
+   (Lightqi n'a que .pilule-select, prévu pour les filtres) */
+select.champ {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 1.75rem;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8178' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .25rem center;
+    cursor: pointer;
+}
+
+select.champ:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B89B5E' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+select.champ:invalid,
+form select:not([class]):invalid {
+    color: var(--couleur-secondaire);   /* option vide « — Choisir — » affichée en taupe */
+}
+
+select option {
+    background: var(--couleur-fond);
+    color: var(--couleur-texte);
+}
+
+/* --------------------------------------------------------------------------
+   2. En-tête
+   -------------------------------------------------------------------------- */
+.entete {
+    position: sticky;   /* reste visible au défilement, aligné avec le menu latéral fixe */
+    top: 0;
+    z-index: 10;
+    background: var(--couleur-fond);
+    height: var(--hauteur-entete);
+    align-items: center;
+    padding-block: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+}
+
+.entete__nav {
+    align-items: center;
+}
+
+.entete__utilisateur {
+    color: var(--couleur-secondaire);
+}
+
+/* Petits écrans : hauteur libre, le menu passe sous le logo */
+@media (max-width: 700px) {
+    .entete {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        row-gap: var(--espace-xs);
+        padding-block: var(--espace-s);
+    }
+
+    .entete__logo {
+        font-size: 1.5rem;
+    }
+
+    .entete__nav {
+        flex-wrap: wrap;
+        gap: var(--espace-xs) var(--espace-m);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Menu latéral (partials/sidebar.php)
+   -------------------------------------------------------------------------- */
+.menu-lateral {
+    position: fixed;
+    top: var(--hauteur-entete);
+    left: 0;
+    bottom: 0;
+    width: var(--largeur-menu);
+    padding: var(--espace-l) var(--espace-m);
+    border-right: 1px solid var(--couleur-filet);
+    background: var(--couleur-fond);
+    overflow-y: auto;
+}
+
+.menu-lateral__nav {
+    display: grid;
+    gap: .15rem;
+}
+
+/* Lien : filet à gauche, doré quand c'est la page courante */
+.menu-lateral__lien {
+    display: block;
+    padding: .45rem 0 .45rem var(--espace-s);
+    border-left: 1px solid transparent;
+    color: var(--couleur-texte);
+    font-size: .9375rem;
+    font-weight: 300;
+    transition: color var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+
+.menu-lateral__lien:hover {
+    color: var(--couleur-accent);
+    border-left-color: var(--couleur-filet);
+}
+
+.menu-lateral__lien[aria-current="page"] {
+    border-left-color: var(--couleur-accent);
+    color: var(--couleur-texte);
+    font-weight: 500;
+}
+
+/* Titre de section, précédé d'un court filet doré (comme .page__titre) */
+.menu-lateral__titre {
+    margin: var(--espace-l) 0 var(--espace-xs) var(--espace-s);
+    color: var(--couleur-secondaire);
+}
+
+.menu-lateral__titre::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 1px;
+    margin-bottom: var(--espace-s);
+    background: var(--couleur-accent);
+}
+
+/* Page avec menu : à droite du menu ; centrée dans l'espace libre si l'écran est large */
+.page:has(> .menu-lateral) {
+    margin-left: max(var(--largeur-menu), calc(var(--largeur-menu) + (100% - var(--largeur-menu) - var(--largeur-contenu)) / 2));
+    margin-right: 0;
+}
+
+/* Petits écrans : le menu passe en haut de la page, en ligne */
+@media (max-width: 900px) {
+    .menu-lateral {
+        position: static;
+        width: auto;
+        margin: 0 0 var(--espace-l);
+        padding: 0 0 var(--espace-s);
+        border-right: 0;
+        border-bottom: 1px solid var(--couleur-filet);
+    }
+
+    .menu-lateral__nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--espace-xs) var(--espace-m);
+    }
+
+    .menu-lateral__lien {
+        padding: .25rem 0;
+        border-left: 0;
+        border-bottom: 1px solid transparent;
+    }
+
+    .menu-lateral__lien[aria-current="page"] {
+        border-bottom-color: var(--couleur-accent);
+    }
+
+    .menu-lateral__titre {
+        flex-basis: 100%;
+        margin: var(--espace-xs) 0 0;
+    }
+
+    .menu-lateral__titre::before {
+        display: none;
+    }
+
+    .page:has(> .menu-lateral) {
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Tableau de bord : chiffres clés et graphes (dashboard.php, partials/graphe_*.php)
+   -------------------------------------------------------------------------- */
+:root {
+    /* Couleur de série : ambre de la famille de l'or Lightqi, assez saturé et contrasté
+       pour un graphe (validé : contraste >= 3:1 sur la carte, chroma >= 0.10) */
+    --graphe-serie: #A8801F;
+    --graphe-serie-actif: #86650F;
+}
+
+.tableau-bord__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--espace-s) var(--espace-m);
+    margin-bottom: var(--espace-s);
+}
+
+.tableau-bord__entete .page__titre {
+    margin-bottom: var(--espace-xs);
+}
+
+.tableau-bord__entete .page__titre::after {
+    display: none;
+}
+
+.tableau-bord__sous-titre {
+    color: var(--couleur-secondaire);
+}
+
+/* Chiffres clés */
+.tuiles {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--espace-s);
+    margin: var(--espace-m) 0;
+}
+
+@media (max-width: 1100px) {
+    .tuiles {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .tuiles {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tuile {
+    padding: var(--espace-m);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    background: var(--panel);
+}
+
+.tuile__libelle {
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+.tuile__valeur {
+    margin-top: .25rem;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+}
+
+/* Le chiffre principal de la page (un seul) */
+.tuile--principale .tuile__valeur {
+    font-size: 3rem;
+}
+
+.tuile__ecart {
+    margin-top: var(--espace-xs);
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.tuile__ecart--hausse { color: var(--couleur-danger); }
+.tuile__ecart--baisse { color: var(--couleur-succes); }
+
+.tuile__comparaison {
+    color: var(--couleur-secondaire);
+    font-weight: 300;
+}
+
+/* Cartes de graphe */
+.graphe-carte {
+    margin-bottom: var(--espace-m);
+    padding: var(--espace-m) var(--espace-l) var(--espace-l);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    background: var(--panel);
+}
+
+.graphe-carte__titre {
+    font-size: 1.375rem;
+}
+
+.graphe-carte__sous-titre {
+    margin: .25rem 0 var(--espace-m);
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+.graphes-duo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--espace-m);
+}
+
+.graphes-duo .graphe-carte {
+    margin-bottom: 0;
+}
+
+/* Colonnes (évolution) */
+.graphe-colonnes {
+    position: relative;
+    height: 240px;
+    margin: var(--espace-l) 0 2.25rem 3.5rem;   /* gauche : graduations ; bas : jours / mois */
+}
+
+.graphe-colonnes__axe {
+    position: absolute;
+    inset: 0;
+}
+
+/* Graduation : texte à gauche, filet fin sur toute la largeur */
+.graphe-colonnes__graduation {
+    position: absolute;
+    left: -3.5rem;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    transform: translateY(50%);
+    line-height: 1;
+}
+
+.graphe-colonnes__graduation::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--couleur-filet);
+}
+
+.graphe-colonnes__texte {
+    flex: none;
+    width: 3rem;
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.graphe-colonnes__liste {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Le créneau entier (toute la hauteur) est la zone de survol, pas seulement la barre */
+.graphe-colonnes__creneau {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+}
+
+.graphe-colonnes__barre {
+    position: relative;
+    width: min(24px, 70%);
+    border-radius: 4px 4px 0 0;
+    background: var(--graphe-serie);
+    transition: background var(--duree) var(--courbe);
+}
+
+.graphe-colonnes__creneau:hover .graphe-colonnes__barre,
+.graphe-colonnes__creneau.est-actif .graphe-colonnes__barre {
+    background: var(--graphe-serie-actif);
+}
+
+.graphe-colonnes__valeur {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    margin-bottom: .3rem;
+    transform: translateX(-50%);
+    font-size: .75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__etiquette {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: .5rem;
+    transform: translateX(-50%);
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__etiquette--cachee {
+    visibility: hidden;
+}
+
+/* Barres horizontales classées (répartitions) */
+.graphe-barres {
+    display: grid;
+    gap: .15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.graphe-barres__ligne {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr;
+    align-items: center;
+    gap: var(--espace-s);
+    padding: .35rem 0;
+}
+
+.graphe-barres__nom {
+    overflow: hidden;
+    font-size: .875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* La place à droite (padding) reçoit le montant quand la barre est pleine */
+.graphe-barres__piste {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    padding-right: 3.5rem;
+}
+
+.graphe-barres__barre {
+    flex: none;
+    height: 16px;
+    border-radius: 0 4px 4px 0;
+    background: var(--graphe-serie);
+    transition: background var(--duree) var(--courbe);
+}
+
+.graphe-barres__ligne:hover .graphe-barres__barre,
+.graphe-barres__ligne.est-actif .graphe-barres__barre {
+    background: var(--graphe-serie-actif);
+}
+
+.graphe-barres__valeur {
+    flex: none;
+    font-size: .8125rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.graphe-colonnes__creneau:focus-visible,
+.graphe-barres__ligne:focus-visible {
+    outline: 1px solid var(--couleur-accent);
+    outline-offset: 2px;
+}
+
+/* « Voir les données » : la même information sans survol */
+.graphe-carte__donnees {
+    margin-top: var(--espace-m);
+    font-size: .875rem;
+}
+
+.graphe-carte__donnees summary {
+    width: fit-content;
+    color: var(--couleur-secondaire);
+    cursor: pointer;
+}
+
+.graphe-carte__donnees summary:hover {
+    color: var(--couleur-texte);
+}
+
+.tableau-donnees {
+    width: 100%;
+    margin-top: var(--espace-xs);
+    border-collapse: collapse;
+}
+
+.tableau-donnees th,
+.tableau-donnees td {
+    padding: .4rem .5rem;
+    border-bottom: 1px solid var(--couleur-filet);
+    text-align: left;
+}
+
+.tableau-donnees th {
+    color: var(--couleur-secondaire);
+    font-size: .75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+.tableau-donnees .nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Info-bulle : valeur d'abord, libellé ensuite */
+.graphe-infobulle {
+    position: fixed;
+    z-index: 20;
+    display: grid;
+    gap: .1rem;
+    padding: .5rem .75rem;
+    border-radius: var(--rayon);
+    background: var(--couleur-texte);
+    color: var(--couleur-fond);
+    font-size: .8125rem;
+    pointer-events: none;
+    box-shadow: 0 4px 16px var(--couleur-ombre);
+}
+
+.graphe-infobulle[hidden] {
+    display: none;
+}
+
+.graphe-infobulle__valeur {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.graphe-infobulle__libelle {
+    color: rgba(250, 247, 242, .75);
+}
+
+/* --------------------------------------------------------------------------
+   3. Transition
+   -------------------------------------------------------------------------- */
+
+/* Anciennes variables encore lues par les <style> des pages et partials */
+:root {
+    --bg: var(--couleur-fond);
+    --panel: #FFFDF9;
+    --text: var(--couleur-texte);
+    --muted: var(--couleur-secondaire);
+    --accent: var(--couleur-accent);
+    --border: var(--couleur-filet);
+}
+
+h1:not([class]) {
+    font-size: 2rem;
+    margin-bottom: var(--espace-m);
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--couleur-filet);
+    border-radius: var(--rayon);
+    padding: var(--espace-m);
+    margin-bottom: var(--espace-s);
+}
+
+.card p + p,
+.card p + form,
+.card > form + p {
+    margin-top: var(--espace-s);
+}
+
+.muted {
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+code {
+    padding: .1rem .35rem;
+    border-radius: var(--rayon);
+    background: var(--couleur-ombre);
+    font-size: .9em;
+}
+
+/* Formulaires sans classes Lightqi */
+form .field {
+    margin-bottom: var(--espace-m);
+}
+
+form .field > label {
+    display: block;
+    margin-bottom: .25rem;
+    color: var(--couleur-secondaire);
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+form input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]) {
+    display: block;
+    width: 100%;
+    padding: .6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: 0;
+    background: transparent;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 300;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+form select:not([class]) {
+    display: block;
+    width: 100%;
+    padding: .6rem 1.75rem .6rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--couleur-filet);
+    border-radius: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8178' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .25rem center;
+    color: var(--couleur-texte);
+    font: inherit;
+    font-weight: 300;
+    cursor: pointer;
+    transition: border-color var(--duree) var(--courbe);
+}
+
+form select:not([class]):focus {
+    outline: none;
+    border-bottom-color: var(--couleur-accent);
+}
+
+/* Barres de filtres (formulaires GET : recherche, période) : champs en ligne */
+form[method="get"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs) var(--espace-s);
+}
+
+form[method="get"] input:not([class]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+form[method="get"] select:not([class]) {
+    width: auto;
+    min-width: 10rem;
+}
+
+form[method="get"] > label {
+    color: var(--couleur-secondaire);
+    font-size: var(--taille-petite);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--interlettrage-capitales);
+}
+
+form input:not([class]):focus {
+    outline: none;
+    border-bottom-color: var(--couleur-accent);
+}
+
+form input[aria-invalid="true"] {
+    border-bottom-color: var(--couleur-danger);
+}
+
+.hint {
+    margin-top: .3rem;
+    color: var(--couleur-secondaire);
+    font-size: .8125rem;
+}
+
+/* Boutons sans classe : même rendu que .bouton */
+main button:not([class]) {
+    display: inline-flex;
+    align-items: center;
+    padding: .7rem 1.6rem;
+    border: 1px solid var(--couleur-texte);
+    border-radius: var(--rayon);
+    background: var(--couleur-texte);
+    color: var(--couleur-fond);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe);
+}
+
+main button:not([class]):hover {
+    background: var(--couleur-accent);
+    border-color: var(--couleur-accent);
+}
+
+main button:not([class]):disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+/* Zone d'actions des formulaires POST : air au-dessus du bouton,
+   « Annuler » à côté en lien discret (comme .formulaire__actions) */
+form[method="post"] .field + button,
+form[method="post"] .field + .hint + button {
+    margin-top: var(--espace-s);
+}
+
+form[method="post"] button + a {
+    display: inline-block;
+    margin-left: var(--espace-m);
+    color: var(--couleur-secondaire);
+    font-size: .875rem;
+}
+
+form[method="post"] button + a:hover {
+    color: var(--couleur-texte);
+}
+
+/* Lien après un formulaire (« ← Retour au profil », « Déjà un compte ? ») */
+.card > form + p {
+    margin-top: var(--espace-l);
+}
+
+/* Formulaire de suppression sous le formulaire principal : zone séparée par un filet */
+.card > form + form[data-confirm] {
+    margin-top: var(--espace-l);
+    padding-top: var(--espace-l);
+    border-top: 1px solid var(--couleur-filet);
+}
+
+/* Bouton d'une action lourde : contour rouge, plein au survol (comme .bouton--danger) */
+main form[data-confirm] button:not([class]),
+main .btn-danger {
+    background: transparent;
+    border: 1px solid var(--couleur-danger);
+    color: var(--couleur-danger);
+}
+
+main form[data-confirm] button:not([class]):hover,
+main .btn-danger:hover {
+    background: var(--couleur-danger);
+    border-color: var(--couleur-danger);
+    color: var(--couleur-fond);
+    filter: none;
+}
+
+/* Boutons dans les tableaux : plus petits, alignés, espacés */
+/* <div class="actions"> dans la cellule (corbeille) */
+main td .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espace-xs);
+}
+
+/* <td class="actions"> (catégories) : la cellule reste une cellule, on espace ses enfants */
+main td.actions > * + * {
+    margin-left: var(--espace-xs);
+}
+
+main td form {
+    display: inline;
+    margin: 0;
+}
+
+main td button:not([class]),
+main td .btn-danger,
+main td .btn-edit {
+    display: inline-flex;
+    align-items: center;
+    padding: .35rem .9rem;
+    border-radius: var(--rayon);
+    font: inherit;
+    font-size: .8125rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background var(--duree) var(--courbe), border-color var(--duree) var(--courbe), color var(--duree) var(--courbe);
+}
+
+main td button:not([class]) {
+    border: 1px solid var(--couleur-texte);
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+main td button:not([class]):hover {
+    border-color: var(--couleur-accent);
+    background: transparent;
+    color: var(--couleur-accent);
+}
+
+main td .btn-edit {
+    border: 1px solid var(--couleur-filet);
+    background: transparent;
+    color: var(--couleur-texte);
+}
+
+main td .btn-edit:hover {
+    border-color: var(--couleur-accent);
+    background: transparent;
+    color: var(--couleur-accent);
+}
+
+/* Messages : icône + texte, jamais la couleur seule */
+.error,
+.success {
+    margin-top: .3rem;
+    font-size: .8125rem;
+}
+
+.error { color: var(--couleur-danger); }
+.success { color: var(--couleur-succes); }
+
+.alert {
+    display: flex;
+    align-items: baseline;
+    gap: .4rem;
+    margin: 0 0 var(--espace-m);
+    padding: var(--espace-s) 0 var(--espace-s) var(--espace-s);
+    border-left: 1px solid currentColor;
+    font-size: .9375rem;
+}
+
+.alert .alert-close {
+    margin-left: auto;
+    padding: 0 var(--espace-xs);
+    border: 0;
+    background: none;
+    color: var(--couleur-secondaire);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Ancien nom de .visuellement-cache */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}

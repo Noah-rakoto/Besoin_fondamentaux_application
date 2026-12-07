@@ -6,6 +6,7 @@
  * @var array<int, array{id_user: int, nom: string, email: string, role: string}> $users
  */
 $title = 'Liste des utilisateurs';
+$pageClass = 'page--large';
 include __DIR__ . '/../partials/header.php';
 include __DIR__ . '/../partials/sidebar.php';
 $breadcrumb = ['Administration' => null, 'Utilisateurs' => null];
