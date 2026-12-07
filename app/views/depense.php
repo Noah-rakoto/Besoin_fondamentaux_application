@@ -11,6 +11,8 @@
  * @var string $dir
  * @var int $nbPages
  * @var int $page
+ * @var int $nbTotal  nombre de dépenses correspondant aux filtres (toutes pages)
+ * @var float $total  somme des montants correspondant aux filtres (toutes pages)
  * @var string $base_url
  * @var string $retour  état de la liste (filtres, tri, page) en query string
  * @var string $csp_nonce
@@ -25,11 +27,6 @@ $breadcrumb = ['Mes dépenses' => null];
 include __DIR__ . '/partials/breadcrumb.php';
 
 $depenses = $depenses ?? [];
-
-$total = 0.0;
-foreach ($depenses as $d) {
-    $total += (float) $d['amount'];
-}
 
 /** Format an amount as "1 234,50". */
 $formatAmount = static function (float $amount): string {
@@ -199,7 +196,7 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
         </div>
     <?php else: ?>
         <p class="summary">
-            <?= count($depenses) ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
+            <?= $nbTotal ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
         </p>
 
         <table class="table">
