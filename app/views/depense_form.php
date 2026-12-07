@@ -33,6 +33,8 @@ $fieldError = static function (string $champ) use ($errors): string {
 };
 ?>
 <div class="card">
+    <p><a href="<?= htmlspecialchars($base_url . $cheminListe) ?>">← Retour à la liste</a></p>
+
     <?php if ($depense === null): ?>
         <h1>Ajouter une dépense</h1>
     <?php else: ?>
