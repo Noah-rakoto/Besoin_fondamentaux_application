@@ -82,6 +82,15 @@ class DepenseController
             'id_category' => $id_category,
             'date_debut' => $date_debut,
             'date_fin' => $date_fin,
+            'retour' => http_build_query(array_filter([
+                'recherche'  => $recherche,
+                'categorie'  => $id_category,
+                'date_debut' => $date_debut,
+                'date_fin'   => $date_fin,
+                'sort'       => $sort,
+                'dir'        => $dir,
+                'page'       => $page,
+            ], static fn($v) => $v !== null && $v !== '')),
         ]);
     }
 
@@ -235,5 +244,23 @@ class DepenseController
             'errors' => $errors,
             'categories' => $categories ?? (new Categories($this->db))->findAll(),
         ]);
+    }
+
+    private function nettoyerRetour(string $retour): string
+    {
+        parse_str(ltrim($retour, '?'), $params);
+        $autorises = ['recherche', 'categorie', 'date_debut', 'date_fin', 'sort', 'dir', 'page'];
+        $propre = [];
+        foreach ($autorises as $cle) {
+            if (isset($params[$cle]) && is_string($params[$cle]) && $params[$cle] !== '') {
+                $propre[$cle] = $params[$cle];
+            }
+        }
+        return http_build_query($propre);
+    }
+
+    private function urlListe(string $retour): string
+    {
+        return $retour === '' ? '/depense' : '/depense?' . $retour;
     }
 }
