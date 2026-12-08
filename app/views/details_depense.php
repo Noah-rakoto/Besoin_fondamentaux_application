@@ -9,9 +9,9 @@
 $title = 'Details ';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
-$breadcrumb = ['Mes dépenses' => $base_url . 'depense', 'Détails' => null];
+$breadcrumb = ['Mes dépenses' => 'depense', 'Détails' => null]; 
 include __DIR__ . '/partials/breadcrumb.php';
-?>
+?>  
 <style nonce="<?= htmlspecialchars($csp_nonce) ?>">
     .profile-info { display: grid; grid-template-columns: 120px 1fr; gap: 0.6rem 1rem; margin: 1.5rem 0; }
     .profile-info dt { color: var(--muted); }
