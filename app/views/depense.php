@@ -146,18 +146,17 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
 <div class="card">
     <div class="list-header">
         <h1>Mes dépenses</h1>
-        <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">+ Ajouter une dépense</a>
+        <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">+ Ajouter une
+            dépense</a>
 
         <form method="get" action="<?= htmlspecialchars($base_url) ?>depense" class="search">
-            <input type="search" name="recherche"
-                value="<?= htmlspecialchars($recherche) ?>"
+            <input type="search" name="recherche" value="<?= htmlspecialchars($recherche) ?>"
                 placeholder="Rechercher un label...">
 
             <select name="categorie" aria-label="Catégorie">
                 <option value="">Toutes les catégories</option>
                 <?php foreach ($categories as $cat): ?>
-                    <option value="<?= (int) $cat['id_category'] ?>"
-                        <?= (int) $cat['id_category'] === $id_category ? 'selected' : '' ?>>
+                    <option value="<?= (int) $cat['id_category'] ?>" <?= (int) $cat['id_category'] === $id_category ? 'selected' : '' ?>>
                         <?= htmlspecialchars($cat['name']) ?>
                     </option>
                 <?php endforeach; ?>
@@ -212,12 +211,17 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
             <tbody>
                 <?php foreach ($depenses as $d): ?>
                     <?php $time = strtotime($d['date_depense']); ?>
+                    <?php $urlDetails = $base_url . 'depense/' . (int) $d['id_depense'] . '/details' . $paramRetour; ?>
                     <tr>
                         <td><?= htmlspecialchars($time !== false ? date('d/m/Y', $time) : $d['date_depense']) ?></td>
-                        <td><?= htmlspecialchars($d['label']) ?></td>
+                        <td><a href="<?= htmlspecialchars($urlDetails) ?>"><?= htmlspecialchars($d['label']) ?></a></td>
                         <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
                         <td class="num"><?= $formatAmount((float) $d['amount']) ?></td>
-                        <td><a href="<?= htmlspecialchars($base_url . 'depense/' . (int) $d['id_depense'] . '/edit' . $paramRetour) ?>">Modifier</a></td>
+                        <td>
+                            <a href="<?= htmlspecialchars($urlDetails) ?>">Voir</a>
+                            ·
+                            <a href="<?= htmlspecialchars($base_url . 'depense/' . (int) $d['id_depense'] . '/edit' . $paramRetour) ?>">Modifier</a>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -232,13 +236,16 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
         <?php if ($nbPages > 1): ?>
             <nav class="pagination" aria-label="Pagination">
                 <?php if ($page > 1): ?>
-                    <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
+                    <a
+                        href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
                         < Précédent</a> <?php endif; ?>
 
                         <span>Page <?= $page ?> / <?= $nbPages ?></span>
 
                         <?php if ($page < $nbPages): ?>
-                            <a href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant ></a> <?php endif; ?>
+                            <a
+                                href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant
+                                ></a> <?php endif; ?>
             </nav>
         <?php endif; ?>
     <?php endif; ?>

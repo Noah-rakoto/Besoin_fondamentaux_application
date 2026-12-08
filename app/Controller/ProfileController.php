@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Model\User;
+use App\Utils\Flash;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
@@ -14,11 +15,13 @@ class ProfileController
 {
     protected Engine $app;
     protected SimplePdo $db;
+    protected Flash $flash;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Flash $flash)
     {
         $this->app = $app;
         $this->db = $db;
+        $this->flash = $flash;
     }
 
     public function index(): void
@@ -145,6 +148,7 @@ class ProfileController
         // Keep the name shown in the header up to date
         $_SESSION['user']['nom'] = $new_name;
 
+        $this->flash->success('Profil mis à jour.');
         $this->app->redirect('/profile');
     }
     public function showChangePassword(): void
@@ -210,6 +214,7 @@ class ProfileController
 
         // 4. Save
         $model->updatePassword($user_id, $new_password);
+        $this->flash->success('Mot de passe modifié.');
         $this->app->redirect('/profile');
     }
 }

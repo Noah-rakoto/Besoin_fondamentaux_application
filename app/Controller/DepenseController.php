@@ -271,4 +271,17 @@ class DepenseController
     {
         return $retour === '' ? '/depense' : '/depense?' . $retour;
     }
+    public function getDepenseFiche(string $id): void
+    {
+        $user = $_SESSION['user'];
+        $depense = (new Depense($this->db))->findById((int) $id, (int) $user['id_user']);
+        if ($depense === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->app->render('details_depense', [
+            'depense' => $depense,
+        ]);
+    }
 }
