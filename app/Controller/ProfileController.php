@@ -1,10 +1,12 @@
 <?php
 namespace App\Controller;
 
+use App\Model\Depense;
 use App\Model\User;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
+use Tracy\Dumper\Renderer;
 
 /**
  * Profile page of the logged-in user.
