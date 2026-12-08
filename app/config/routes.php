@@ -71,6 +71,7 @@ $router->group('', function (Router $router) {
         $router->get('/@id:[0-9]+/edit', [DepenseController::class, 'showEditDepense']);
         $router->post('/@id:[0-9]+/edit', [DepenseController::class, 'editDepense']);
         $router->post('/@id:[0-9]+/delete', [DepenseController::class, 'deleteDepense']);
+        $router->get('/@id:[0-9]+/details' , [DepenseController::class , 'getDepenseFiche']);
     }, [AuthMiddleware::class]);
 
     $router->group('/corbeille', function (Router $router) {
