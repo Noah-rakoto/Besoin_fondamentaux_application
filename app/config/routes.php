@@ -56,7 +56,9 @@ $router->group('', function (Router $router) {
         $router->post('/change-password', [ProfileController::class, 'changePassword']);
     }, [AuthMiddleware::class]);
 
-    $router->get('/email/confirm/@token', [VerificationController::class, 'confirmEmailChange'], [AuthMiddleware::class]);
+    $router->group('/email', function (Router $router) {
+        $router->get('/confirm/@token', [VerificationController::class, 'confirmEmailChange']);
+    }, [AdminMiddleware::class]);
 
     $router->group('/admin', function (Router $router) {
         // Admin-only routes go here
@@ -68,7 +70,6 @@ $router->group('', function (Router $router) {
         $router->post('/categories/@id/delete', [AdminController::class, 'modifierCategories']);
         $router->get('/categories/@id/edit', [AdminController::class, 'editCategories']);
         $router->post('/categories/@id/edit', [AdminController::class, 'updateCategories']);
-
     }, [AdminMiddleware::class]);
 
     $router->group('/depense', function (Router $router) {
@@ -78,7 +79,7 @@ $router->group('', function (Router $router) {
         $router->get('/@id:[0-9]+/edit', [DepenseController::class, 'showEditDepense']);
         $router->post('/@id:[0-9]+/edit', [DepenseController::class, 'editDepense']);
         $router->post('/@id:[0-9]+/delete', [DepenseController::class, 'deleteDepense']);
-        $router->get('/@id:[0-9]+/details' , [DepenseController::class , 'getDepenseFiche']);
+        $router->get('/@id:[0-9]+/details', [DepenseController::class, 'getDepenseFiche']);
     }, [AuthMiddleware::class]);
 
     $router->group('/corbeille', function (Router $router) {
@@ -86,9 +87,8 @@ $router->group('', function (Router $router) {
         $router->post('/@id:[0-9]+/restore', [CorbeilleController::class, 'restore']);
         $router->post('/@id:[0-9]+/delete', [CorbeilleController::class, 'destroy']);
     }, [AuthMiddleware::class]);
-
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
- 
+
 
 // 404: the URL does not exist
 $app->map('notFound', function () use ($app) {
