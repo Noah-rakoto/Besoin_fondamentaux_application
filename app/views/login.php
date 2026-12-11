@@ -21,6 +21,14 @@ include __DIR__ . '/partials/header.php';
     </div>
 <?php endif; ?>
 
+<?php if (($reset ?? false)): ?>
+    <div class="message message--succes" role="status">
+        <span aria-hidden="true">✓</span>
+        <p class="message__texte"><strong>Succès :</strong> Mot de passe réinitialisé, vous pouvez vous connecter.</p>
+        <button class="message__fermer" type="button" aria-label="Fermer le message">×</button>
+    </div>
+<?php endif; ?>
+
 <?php if (!empty($error)): ?>
     <div class="message message--erreur" role="alert">
         <span aria-hidden="true">✕</span>
@@ -46,6 +54,7 @@ include __DIR__ . '/partials/header.php';
         <button class="bouton" type="submit">Se connecter</button>
         <div class="formulaire__liens">
             <span>Pas encore de compte ? <a href="<?= htmlspecialchars($base_url) ?>register">Créer un compte</a></span>
+            <span><a href="<?= htmlspecialchars($base_url) ?>forgot">Mot de passe oublié ?</a></span>
         </div>
     </div>
 </form>
