@@ -15,6 +15,7 @@ use App\Controller\DashboardController;
 use App\Controller\DepenseController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
+use App\Controller\VerificationController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
@@ -33,6 +34,10 @@ $router->group('', function (Router $router) {
     $router->get('/register', [RegisterController::class, 'showRegister']);
     $router->post('/register', [RegisterController::class, 'register']);
 
+    $router->get('/email/verify/@token', [VerificationController::class, 'verifyEmail']);
+    $router->get('/email/resend', [VerificationController::class, 'showResend']);
+    $router->post('/email/resend', [VerificationController::class, 'resend']);
+
     // Logged-in users only
     $router->group('', function (Router $router) {
         $router->get('/', [HomeController::class, 'index']);
@@ -50,6 +55,8 @@ $router->group('', function (Router $router) {
         $router->get('/change-password', [ProfileController::class, 'showChangePassword']);
         $router->post('/change-password', [ProfileController::class, 'changePassword']);
     }, [AuthMiddleware::class]);
+
+    $router->get('/email/confirm/@token', [VerificationController::class, 'confirmEmailChange'], [AuthMiddleware::class]);
 
     $router->group('/admin', function (Router $router) {
         // Admin-only routes go here
