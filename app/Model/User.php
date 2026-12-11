@@ -129,6 +129,17 @@ class User
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findUserByemail(string $email): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role FROM users WHERE email = :email');
+        $stmt->execute([':email' => $email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $user === false ? null : $user;
+    }
 
     public function storeVerificationToken(int $id, string $token, string $expiresAt): void
     {
