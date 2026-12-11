@@ -3,7 +3,6 @@
 /.vscode/
 /.vagrant/
 /.runway-creds.json
-/app/config/config.php
 /.env
 /app/cache/*
 !/app/cache/.gitkeep

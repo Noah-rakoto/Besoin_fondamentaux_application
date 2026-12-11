@@ -33,6 +33,13 @@ final class Config
         'DB_USERNAME' => 'database.user',
         'DB_PASSWORD' => 'database.password',
         'DB_SQLITE_PATH' => 'database.file_path',
+        'MAIL_HOST'       => 'mail.host',
+        'MAIL_PORT'       => 'mail.port',
+        'MAIL_USERNAME'   => 'mail.user',
+        'MAIL_PASSWORD'   => 'mail.password',
+        'MAIL_FROM'       => 'mail.from_address',
+        'MAIL_ENCRYPTION' => 'mail.encryption',
+
     ];
 
     /**
