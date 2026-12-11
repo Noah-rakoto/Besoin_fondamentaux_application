@@ -54,6 +54,16 @@ class AuthController
             if ($user === null) {
                 $attempts->recordFailure($email, $ip);
             } else {
+                // Check if email is verified
+                if ($user['email_verified_at'] === null) {
+                    $baseUrl = rtrim((string) $this->app->get('flight.base_url'), '/');
+                    $this->app->response()->status(403);
+                    $this->app->render('login', [
+                        'error' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter. <a href="' . htmlspecialchars($baseUrl . '/email/resend') . '">Renvoyer l\'e-mail</a>',
+                        'old' => ['email' => $email],
+                    ]);
+                    return;
+                }
                 $attempts->clear($email);
             }
         } catch (PDOException $e) {
