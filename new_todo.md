@@ -1,11 +1,11 @@
 ### Verif email
 - [ ] ajout colonnes supplementaire
-    email_verified_at
-    email_verification_token
-    email_verification_expires_at
-    pending_email
-    pending_email_token
-    pending_email_token_expires_at
+    - email_verified_at
+    - email_verification_token
+    - email_verification_expires_at
+    - pending_email
+    - pending_email_token
+    - pending_email_token_expires_at
 - [ ] installer PHPMailer
 - [ ] configuration des configurations et l'env map pour le Mailer
 - [ ] creation de la classe utilitaire Mailer
@@ -24,3 +24,15 @@
     - [ ] fonction pour remplacer l'ancienne adresse mail
     - [ ] modifier authenticate() pour retourner email_verified_at
     - [ ] modifier findById() pour retourner les nouveaux champs
+- Dans VerificationController
+    - [ ] fonction verifyEmail
+    - [ ] fonction showResend
+    - [ ] fonction resend
+    - [ ] fonction confirmEmailChange
+- [ ] modifier routes.php pour ajouter les nouvelles routes
+- Dans RegisterController
+    - [ ] modifier register pour envoyer email apres inscription
+- Dans AuthController
+    - [ ] modifier login pour bloquer si email non verifie
+- Dans ProfileController
+    - [ ] modifier updateProfile pour pending email au lieu de remplacement direct
