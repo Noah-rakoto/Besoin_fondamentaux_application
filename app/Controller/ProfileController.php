@@ -3,6 +3,7 @@ namespace App\Controller;
 
 use App\Model\User;
 use App\Utils\Flash;
+use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
@@ -16,12 +17,14 @@ class ProfileController
     protected Engine $app;
     protected SimplePdo $db;
     protected Flash $flash;
+    protected Mailer $mailer;
 
-    public function __construct(Engine $app, SimplePdo $db, Flash $flash)
+    public function __construct(Engine $app, SimplePdo $db, Flash $flash, Mailer $mailer)
     {
         $this->app = $app;
         $this->db = $db;
         $this->flash = $flash;
+        $this->mailer = $mailer;
     }
 
     public function index(): void
@@ -134,7 +137,27 @@ class ProfileController
             }
 
             // 5. Save
-            $model->updateProfile($user_id, $new_name, $new_email);
+            if ($nameChanged && !$emailChanged) {
+                $model->updateProfile($user_id, $new_name, $user['email']);
+                $_SESSION['user']['nom'] = $new_name;
+                $this->flash->success('Profil mis à jour.');
+            } elseif ($emailChanged) {
+                $token     = bin2hex(random_bytes(32));
+                $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
+                $model->storePendingEmail($user_id, $new_email, $token, $expiresAt);
+                $this->mailer->sendEmailChangeVerification($new_email, $user['nom'], $token);
+                
+                if ($nameChanged) {
+                    $model->updateProfile($user_id, $new_name, $user['email']);
+                    $_SESSION['user']['nom'] = $new_name;
+                }
+                
+                $this->flash->success(
+                    'Un e-mail de confirmation a été envoyé à ' . htmlspecialchars($new_email) .
+                    '. Votre adresse actuelle reste active jusqu\'à confirmation.'
+                );
+            }
+            
         } catch (PDOException $e) {
             $this->app->response()->status(500);
             $this->app->render('profile_edit', [
@@ -145,10 +168,6 @@ class ProfileController
             return;
         }
 
-        // Keep the name shown in the header up to date
-        $_SESSION['user']['nom'] = $new_name;
-
-        $this->flash->success('Profil mis à jour.');
         $this->app->redirect('/profile');
     }
     public function showChangePassword(): void

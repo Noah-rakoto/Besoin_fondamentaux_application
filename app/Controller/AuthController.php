@@ -61,6 +61,17 @@ class AuthController
                 // Journal : connexion échouée
                 $auditLog->log(null, AuditLog::LOGIN_FAILED, "email:$email", $ip);
             } else {
+                // Check if email is verified
+                if ($user['email_verified_at'] === null) {
+                    $baseUrl = rtrim((string) $this->app->get('flight.base_url'), '/');
+                    $this->app->response()->status(403);
+                    $this->app->render('login', [
+                        'error' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter.',
+                        'resendUrl' => $baseUrl . '/email/resend',
+                        'old' => ['email' => $email],
+                    ]);
+                    return;
+                }
                 $attempts->clear($email);
                 // Journal : connexion réussie
                 $auditLog->log((int) $user['id_user'], AuditLog::LOGIN_SUCCESS, null, $ip);

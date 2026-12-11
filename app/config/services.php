@@ -16,6 +16,7 @@
 
 use App\Utils\Config;
 use App\Utils\DatabaseFactory;
+use App\Utils\Mailer;
 use Dice\Dice;
 use flight\database\SimplePdo;
 use flight\debug\tracy\TracyExtensionLoader;
@@ -110,6 +111,7 @@ $container = $container->addRule('*', [
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
 $container = $container->addRule(SimplePdo::class, ['shared' => true]);
+$container = $container->addRule(Mailer::class, ['shared' => true]);
 
 $app->registerContainerHandler(function ($class, $params) use ($container) {
     return $container->create($class, $params);
