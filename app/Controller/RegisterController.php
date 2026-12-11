@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Model\User;
+use App\Utils\Flash;
 use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
@@ -12,12 +13,14 @@ class RegisterController
     protected Engine $app;  
     protected SimplePdo $db;
     protected Mailer $mailer;
+    protected Flash $flash;
 
-    public function __construct(Engine $app, SimplePdo $db, Mailer $mailer)
+    public function __construct(Engine $app, SimplePdo $db, Mailer $mailer, Flash $flash)
     {
         $this->app = $app;
         $this->db  = $db;
         $this->mailer = $mailer;
+        $this->flash = $flash;
     }
 
     public function showRegister(): void
@@ -52,7 +55,7 @@ class RegisterController
                 $userModel->storeVerificationToken($userId, $token, $expiresAt);
                 
                 $this->mailer->sendVerificationEmail($form['email'], $form['nom'], $token);
-                
+                $this->flash->success('Un e-mail de vérification vient de vous être envoyé.');
                 $this->app->redirect('/login?check_email=1');
                 return;
             }
