@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use flight\Engine;
 use flight\database\SimplePdo;
+use App\Model\AuditLog;
 use App\Model\Depense;
 use App\Model\DepenseFiltre;
 use App\Model\Categories;
@@ -196,10 +197,17 @@ class DepenseController
     {
         $id_user = (int) $_SESSION['user']['id_user'];
         $model = new Depense($this->db);
+        $auditLog = new AuditLog($this->db);
         $retour = $this->nettoyerRetour((string) ($this->app->request()->data->retour ?? ''));
+        $ip = (string) $this->app->request()->ip;
 
         try {
             $supprimee = $model->supprimer((int) $id, $id_user);
+            
+            if ($supprimee) {
+                // Journal : suppression logique
+                $auditLog->log($id_user, AuditLog::DELETE_SOFT, "depense:$id", $ip);
+            }
         } catch (\PDOException $e) {
             $this->flash->error('Impossible de supprimer la dépense, veuillez réessayer plus tard.');
             $this->app->redirect($this->urlListe($retour));

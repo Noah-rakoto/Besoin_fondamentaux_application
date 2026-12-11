@@ -9,6 +9,7 @@
  */
 
 use App\Controller\AdminController;
+use App\Controller\AuditController;
 use App\Controller\AuthController;
 use App\Controller\CorbeilleController;
 use App\Controller\DashboardController;
@@ -70,6 +71,8 @@ $router->group('', function (Router $router) {
         $router->post('/categories/@id/delete', [AdminController::class, 'modifierCategories']);
         $router->get('/categories/@id/edit', [AdminController::class, 'editCategories']);
         $router->post('/categories/@id/edit', [AdminController::class, 'updateCategories']);
+        $router->get('/journal', [AuditController::class, 'index']);
+
     }, [AdminMiddleware::class]);
 
     $router->group('/depense', function (Router $router) {

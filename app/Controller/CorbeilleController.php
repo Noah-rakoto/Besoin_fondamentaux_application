@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\Depense;
 use App\Utils\Flash;
 use flight\Engine;
@@ -46,9 +47,16 @@ class CorbeilleController
     public function restore(string $id): void
     {
         $id_user = (int) $_SESSION['user']['id_user'];
+        $auditLog = new AuditLog($this->db);
+        $ip = (string) $this->app->request()->ip;
 
         try {
             $ok = (new Depense($this->db))->restaurer((int) $id, $id_user);
+            
+            if ($ok) {
+                // Journal : restauration
+                $auditLog->log($id_user, AuditLog::RESTORE, "depense:$id", $ip);
+            }
         } catch (\PDOException $e) {
             $this->flash->error('Impossible de restaurer la dépense, veuillez réessayer plus tard.');
             $this->app->redirect('/corbeille');
@@ -71,9 +79,16 @@ class CorbeilleController
     public function destroy(string $id): void
     {
         $id_user = (int) $_SESSION['user']['id_user'];
+        $auditLog = new AuditLog($this->db);
+        $ip = (string) $this->app->request()->ip;
 
         try {
             $ok = (new Depense($this->db))->supprimerDefinitivement((int) $id, $id_user);
+            
+            if ($ok) {
+                // Journal : suppression définitive
+                $auditLog->log($id_user, AuditLog::DELETE_HARD, "depense:$id", $ip);
+            }
         } catch (\PDOException $e) {
             $this->flash->error('Impossible de supprimer définitivement la dépense, veuillez réessayer plus tard.');
             $this->app->redirect('/corbeille');
