@@ -9,12 +9,14 @@
  */
 
 use App\Controller\AdminController;
+use App\Controller\AuditController;
 use App\Controller\AuthController;
 use App\Controller\CorbeilleController;
 use App\Controller\DashboardController;
 use App\Controller\DepenseController;
 use App\Controller\HomeController;
 use App\Controller\RegisterController;
+use App\Controller\VerificationController;
 use App\Middleware\AdminMiddleware;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\CsrfMiddleware;
@@ -36,6 +38,10 @@ $router->group('', function (Router $router) {
     $router->get('/register', [RegisterController::class, 'showRegister']);
     $router->post('/register', [RegisterController::class, 'register']);
 
+    $router->get('/email/verify/@token', [VerificationController::class, 'verifyEmail']);
+    $router->get('/email/resend', [VerificationController::class, 'showResend']);
+    $router->post('/email/resend', [VerificationController::class, 'resend']);
+
     // Logged-in users only
     $router->group('', function (Router $router) {
         $router->get('/', [HomeController::class, 'index']);
@@ -54,6 +60,10 @@ $router->group('', function (Router $router) {
         $router->post('/change-password', [ProfileController::class, 'changePassword']);
     }, [AuthMiddleware::class]);
 
+    $router->group('/email', function (Router $router) {
+        $router->get('/confirm/@token', [VerificationController::class, 'confirmEmailChange']);
+    }, [AdminMiddleware::class]);
+
     $router->group('/admin', function (Router $router) {
         // Admin-only routes go here
         $router->get('', [AdminController::class, 'index']);
@@ -64,6 +74,7 @@ $router->group('', function (Router $router) {
         $router->post('/categories/@id/delete', [AdminController::class, 'modifierCategories']);
         $router->get('/categories/@id/edit', [AdminController::class, 'editCategories']);
         $router->post('/categories/@id/edit', [AdminController::class, 'updateCategories']);
+        $router->get('/journal', [AuditController::class, 'index']);
 
     }, [AdminMiddleware::class]);
 
@@ -74,7 +85,7 @@ $router->group('', function (Router $router) {
         $router->get('/@id:[0-9]+/edit', [DepenseController::class, 'showEditDepense']);
         $router->post('/@id:[0-9]+/edit', [DepenseController::class, 'editDepense']);
         $router->post('/@id:[0-9]+/delete', [DepenseController::class, 'deleteDepense']);
-        $router->get('/@id:[0-9]+/details' , [DepenseController::class , 'getDepenseFiche']);
+        $router->get('/@id:[0-9]+/details', [DepenseController::class, 'getDepenseFiche']);
     }, [AuthMiddleware::class]);
 
     $router->group('/corbeille', function (Router $router) {
@@ -82,9 +93,8 @@ $router->group('', function (Router $router) {
         $router->post('/@id:[0-9]+/restore', [CorbeilleController::class, 'restore']);
         $router->post('/@id:[0-9]+/delete', [CorbeilleController::class, 'destroy']);
     }, [AuthMiddleware::class]);
-
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
- 
+
 
 // 404: the URL does not exist
 $app->map('notFound', function () use ($app) {

@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\LoginAttempt;
 use App\Model\PasswordResetToken;
 use App\Model\User;
@@ -46,9 +47,13 @@ class AuthController
         $password = $this->app->request()->data->password ?? '';
         $ip       = (string) $this->app->request()->ip;
         $attempts = new LoginAttempt($this->db);
+        $auditLog = new AuditLog($this->db);
 
         try {
             if ($attempts->isLocked($email, $ip)) {
+                // Journal : tentative de connexion bloquée
+                $auditLog->log(null, AuditLog::LOGIN_FAILED, "email:$email (locked)", $ip);
+                
                 $this->app->response()->status(429);
                 $this->app->render('login', [
                     'error' => 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
@@ -61,8 +66,23 @@ class AuthController
 
             if ($user === null) {
                 $attempts->recordFailure($email, $ip);
+                // Journal : connexion échouée
+                $auditLog->log(null, AuditLog::LOGIN_FAILED, "email:$email", $ip);
             } else {
+                // Check if email is verified
+                if ($user['email_verified_at'] === null) {
+                    $baseUrl = rtrim((string) $this->app->get('flight.base_url'), '/');
+                    $this->app->response()->status(403);
+                    $this->app->render('login', [
+                        'error' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter.',
+                        'resendUrl' => $baseUrl . '/email/resend',
+                        'old' => ['email' => $email],
+                    ]);
+                    return;
+                }
                 $attempts->clear($email);
+                // Journal : connexion réussie
+                $auditLog->log((int) $user['id_user'], AuditLog::LOGIN_SUCCESS, null, $ip);
             }
         } catch (PDOException $e) {
             $this->app->response()->status(500);
@@ -98,6 +118,15 @@ class AuthController
 
     public function logOut(): void
     {
+        $auditLog = new AuditLog($this->db);
+        $user_id = $_SESSION['user']['id_user'] ?? null;
+        $ip = (string) $this->app->request()->ip;
+
+        // Journal : déconnexion
+        if ($user_id !== null) {
+            $auditLog->log((int) $user_id, AuditLog::LOGOUT, null, $ip);
+        }
+
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {

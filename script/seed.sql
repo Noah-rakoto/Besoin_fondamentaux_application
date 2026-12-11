@@ -14,11 +14,11 @@
 PRAGMA foreign_keys = ON;
 
 -- ---------------------------------------------------------------- users
-INSERT INTO users (email, password_hash, nom, role, created_at, updated_at) VALUES
-    ('admin@depense.test', '$2y$12$GMdo11Bad.3i0fWq5DorM.HsZU14ajVc6GKoyO.duP/rmGHWpmJ0C', 'Admin',          'admin', datetime('now', '-1 year'),  datetime('now', '-1 year')),
-    ('alice@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Alice Rakoto',   'user',  datetime('now', '-8 months'), datetime('now', '-8 months')),
-    ('bob@depense.test',   '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Bob Randria',    'user',  datetime('now', '-2 months'), datetime('now', '-2 months')),
-    ('carol@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Carol Rasoa',    'user',  datetime('now', '-3 days'),   datetime('now', '-3 days'));
+INSERT INTO users (email, password_hash, nom, role, created_at, updated_at, email_verified_at) VALUES
+    ('admin@depense.test', '$2y$12$GMdo11Bad.3i0fWq5DorM.HsZU14ajVc6GKoyO.duP/rmGHWpmJ0C', 'Admin',          'admin', datetime('now', '-1 year'),  datetime('now', '-1 year'),  datetime('now', '-1 year')),
+    ('alice@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Alice Rakoto',   'user',  datetime('now', '-8 months'), datetime('now', '-8 months'), datetime('now', '-8 months')),
+    ('bob@depense.test',   '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Bob Randria',    'user',  datetime('now', '-2 months'), datetime('now', '-2 months'), datetime('now', '-2 months')),
+    ('carol@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Carol Rasoa',    'user',  datetime('now', '-3 days'),   datetime('now', '-3 days'),   NULL);
 
 -- ----------------------------------------------------------- categories
 INSERT INTO categories (name, description, created_at, updated_at) VALUES

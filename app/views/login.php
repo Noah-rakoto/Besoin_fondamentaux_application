@@ -4,6 +4,7 @@
  *
  * @var string $base_url
  * @var string|null $error       generic message (bad credentials / server error)
+ * @var string|null $resendUrl   verification email resend URL, when applicable
  * @var array<string, string> $old  values typed before the error (never the password)
  * @var bool|null $registered    true right after a successful sign-up
  */
@@ -32,7 +33,7 @@ include __DIR__ . '/partials/header.php';
 <?php if (!empty($error)): ?>
     <div class="message message--erreur" role="alert">
         <span aria-hidden="true">✕</span>
-        <p class="message__texte"><strong>Erreur :</strong> <?= htmlspecialchars($error) ?></p>
+        <p class="message__texte"><strong>Erreur :</strong> <?= htmlspecialchars($error) ?><?php if (!empty($resendUrl)): ?> <a href="<?= htmlspecialchars($resendUrl) ?>">Renvoyer l'e-mail</a><?php endif; ?></p>
         <button class="message__fermer" type="button" aria-label="Fermer le message">×</button>
     </div>
 <?php endif; ?>
