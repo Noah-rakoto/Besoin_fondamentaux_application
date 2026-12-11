@@ -26,6 +26,7 @@ $liensAdmin = [
     ['Utilisateurs', 'admin/users', '#^admin/users(/|$)#'],
     ['Catégories', 'admin/categories/list', '#^admin/categories/(list|\d+/edit)$#'],
     ['Ajouter une catégorie', 'admin/categories', '#^admin/categories$#'],
+    ['Journal d\'audit', 'admin/journal', '#^admin/journal(/|$)#'],
 ];
 
 $lienMenu = function (array $lien) use ($base_url, $cheminCourant): string {
