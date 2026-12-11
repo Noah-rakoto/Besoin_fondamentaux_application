@@ -129,3 +129,10 @@
 - [ ] (Bonus) alerte de dépassement de budget
 
 ---
+### Mdp oublie (besoin 9)
+- [x] mettre un link dans le login avec mdp oublie 
+- [x] cree la toute avec /forgot dans le groupe login 
+- [x] le rediriger vers un form pour au moins demander l'email
+- [x] verification de l'email si elle existe puis pop up de changement de mdp 
+- [x] donner le choix de skip ou de changer le mdp 
+- [x] apres changement le rediriger vers la page de base par rapport au role 
