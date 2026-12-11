@@ -129,3 +129,18 @@
 - [ ] (Bonus) alerte de dépassement de budget
 
 ---
+
+## Étape 3 : Journal des actions sensibles (AuditLog)
+
+- [x] Créer la migration SQL pour la table `audit_log` (id_log, user_id, action, target, ip_address, created_at) — fichiers `.sql` et `.mysql.sql`
+- [x] Créer le modèle `App\Model\AuditLog` (PDO)
+- [x] Enregistrer les connexions échouées dans AuditLog (AuthController::login)
+- [x] Enregistrer les suppressions logiques et définitives dans AuditLog (CorbeilleController / DepenseController)
+- [x] Enregistrer les changements de rôle dans AuditLog (AdminController — quand implémenté)
+- [x] Créer la route `GET /admin/journal` protégée par AdminMiddleware
+- [x] Créer `AdminController::journal()` avec pagination et filtres (action, utilisateur, date)
+- [x] Créer la vue PHP `app/views/admin/journal.php` avec liste paginée et formulaire de filtre
+- [x] Vérifier qu'aucune donnée sensible (mot de passe, jeton) n'est écrite dans AuditLog
+- [x] Lancer `composer check` (PHPUnit + PHPStan niveau 8) et corriger les échecs
+
+---
