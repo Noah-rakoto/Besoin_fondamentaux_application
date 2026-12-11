@@ -40,12 +40,19 @@ class Mailer
         $mail = $this->build();
         $mail->addAddress($to, $name);
         $mail->Subject = 'Vérifiez votre adresse e-mail';
-        $mail->isHTML(false);
-        $mail->Body = "Bonjour $name,\n\n"
-                    . "Cliquez sur ce lien pour vérifier votre adresse e-mail :\n"
-                    . "$link\n\n"
-                    . "Le lien expire dans 24 heures.\n\n"
-                    . "Si vous n'avez pas créé de compte, ignorez cet e-mail.";
+        $mail->isHTML(true);
+        $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $mail->Body = '<p>Bonjour ' . $safeName . ',</p>'
+                    . '<p>Cliquez sur ce lien pour vérifier votre adresse e-mail :</p>'
+                    . '<p><a href="' . $safeLink . '">Vérifier mon adresse e-mail</a></p>'
+                    . '<p>Le lien expire dans 24 heures.</p>'
+                    . '<p>Si vous n\'avez pas créé de compte, ignorez cet e-mail.</p>';
+        $mail->AltBody = "Bonjour $name,\n\n"
+                       . "Cliquez sur ce lien pour vérifier votre adresse e-mail :\n"
+                       . "$link\n\n"
+                       . "Le lien expire dans 24 heures.\n\n"
+                       . "Si vous n'avez pas créé de compte, ignorez cet e-mail.";
         
         $mail->send();
     }
@@ -57,12 +64,19 @@ class Mailer
         $mail = $this->build();
         $mail->addAddress($to, $name);
         $mail->Subject = 'Confirmez votre nouvelle adresse e-mail';
-        $mail->isHTML(false);
-        $mail->Body = "Bonjour $name,\n\n"
-                    . "Cliquez sur ce lien pour confirmer votre nouvelle adresse e-mail :\n"
-                    . "$link\n\n"
-                    . "Le lien expire dans 24 heures.\n\n"
-                    . "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.";
+        $mail->isHTML(true);
+        $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $mail->Body = '<p>Bonjour ' . $safeName . ',</p>'
+                    . '<p>Cliquez sur ce lien pour confirmer votre nouvelle adresse e-mail :</p>'
+                    . '<p><a href="' . $safeLink . '">Confirmer ma nouvelle adresse e-mail</a></p>'
+                    . '<p>Le lien expire dans 24 heures.</p>'
+                    . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail.</p>';
+        $mail->AltBody = "Bonjour $name,\n\n"
+                       . "Cliquez sur ce lien pour confirmer votre nouvelle adresse e-mail :\n"
+                       . "$link\n\n"
+                       . "Le lien expire dans 24 heures.\n\n"
+                       . "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.";
         
         $mail->send();
     }
