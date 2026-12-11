@@ -59,7 +59,8 @@ class AuthController
                     $baseUrl = rtrim((string) $this->app->get('flight.base_url'), '/');
                     $this->app->response()->status(403);
                     $this->app->render('login', [
-                        'error' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter. <a href="' . htmlspecialchars($baseUrl . '/email/resend') . '">Renvoyer l\'e-mail</a>',
+                        'error' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter.',
+                        'resendUrl' => $baseUrl . '/email/resend',
                         'old' => ['email' => $email],
                     ]);
                     return;
