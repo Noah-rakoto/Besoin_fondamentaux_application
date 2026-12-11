@@ -79,3 +79,18 @@ CREATE INDEX idx_dh_detail_historique ON dh_detail(id_historique);
 CREATE INDEX idx_depense_historique_depense ON depense_historique(id_depense, created_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_email ON login_attempts(email, attempted_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts(ip, attempted_at);
+
+-- Journal des actions sensibles (connexions, suppressions, changements de rôle, etc.)
+CREATE TABLE IF NOT EXISTS audit_log (
+    id_log INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER DEFAULT NULL,
+    action TEXT NOT NULL,
+    target TEXT DEFAULT NULL,
+    ip_address TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id_user) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_audit_log_user ON audit_log(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_log_action ON audit_log(action, created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at);
