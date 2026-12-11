@@ -1,12 +1,12 @@
--- Données de test (SQLite) — à exécuter après init.sql
---   sqlite3 database.sqlite < script/init.sql
---   sqlite3 database.sqlite < script/data.sql
+-- Données de test (SQLite) — à exécuter après schema.sql
+--   sqlite3 database.sqlite < script/schema.sql
+--   sqlite3 database.sqlite < script/seed.sql
 --
 -- Comptes (mot de passe en clair UNIQUEMENT ici, pour les tests) :
 --   admin@depense.test  / admin123  (admin)
 --   alice@depense.test  / user123   (user, beaucoup de dépenses → pagination)
 --   bob@depense.test    / user123   (user, peu de dépenses → tester l'accès aux données d'autrui)
---   carol@depense.test  / user123   (user, aucune dépense → état « liste vide »)
+--   carol@depense.test  / user123   (user non vérifié, aucune dépense → tester ces états)
 --
 -- Les dates sont relatives à aujourd'hui (date('now')) pour que le tableau
 -- de bord « mois en cours » ait toujours des données.
@@ -14,11 +14,18 @@
 PRAGMA foreign_keys = ON;
 
 -- ---------------------------------------------------------------- users
-INSERT INTO users (email, password_hash, nom, role, created_at, updated_at, email_verified_at) VALUES
-    ('admin@depense.test', '$2y$12$GMdo11Bad.3i0fWq5DorM.HsZU14ajVc6GKoyO.duP/rmGHWpmJ0C', 'Admin',          'admin', datetime('now', '-1 year'),  datetime('now', '-1 year'),  datetime('now', '-1 year')),
-    ('alice@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Alice Rakoto',   'user',  datetime('now', '-8 months'), datetime('now', '-8 months'), datetime('now', '-8 months')),
-    ('bob@depense.test',   '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Bob Randria',    'user',  datetime('now', '-2 months'), datetime('now', '-2 months'), datetime('now', '-2 months')),
-    ('carol@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Carol Rasoa',    'user',  datetime('now', '-3 days'),   datetime('now', '-3 days'),   NULL);
+INSERT INTO users (
+    email, password_hash, nom, role,
+    email_verified_at, email_verification_token, email_verification_expires_at,
+    pending_email, pending_email_token, pending_email_token_expires_at,
+    created_at, updated_at
+) VALUES
+    ('admin@depense.test', '$2y$12$GMdo11Bad.3i0fWq5DorM.HsZU14ajVc6GKoyO.duP/rmGHWpmJ0C', 'Admin',        'admin', datetime('now', '-1 year'),  NULL, NULL, NULL, NULL, NULL, datetime('now', '-1 year'),  datetime('now', '-1 year')),
+    ('alice@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Alice Rakoto', 'user',  datetime('now', '-8 months'), NULL, NULL, NULL, NULL, NULL, datetime('now', '-8 months'), datetime('now', '-8 months')),
+    ('bob@depense.test',   '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Bob Randria',  'user',  datetime('now', '-2 months'), NULL, NULL, NULL, NULL, NULL, datetime('now', '-2 months'), datetime('now', '-2 months')),
+    ('carol@depense.test', '$2y$12$8UHPsH5y949pyyzvmXbY/OfubWfkwIovIJ1ZyFmPdImxHUJiz4tmC', 'Carol Rasoa',  'user',  NULL, NULL, NULL, NULL, NULL, NULL, datetime('now', '-3 days'), datetime('now', '-3 days'));
+
+-- Aucune entrée password_reset_tokens : des jetons ne sont créés qu'à la demande.
 
 -- ----------------------------------------------------------- categories
 INSERT INTO categories (name, description, created_at, updated_at) VALUES
