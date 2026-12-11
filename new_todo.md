@@ -7,11 +7,11 @@
     - pending_email_token
     - pending_email_token_expires_at
 - [x] installer PHPMailer
-- [ ] configuration des configurations et l'env map pour le Mailer
-- [ ] creation de la classe utilitaire Mailer
-    - [ ] fonction qui construit le corp du mail
-    - [ ] fonction pour envoyer la verification email
-    - [ ] fonction pour verifier le changement d'email
+- [x] configuration des configurations et l'env map pour le Mailer
+- [x] creation de la classe utilitaire Mailer
+    - [x] fonction qui construit le corp du mail
+    - [x] fonction pour envoyer la verification email
+    - [x] fonction pour verifier le changement d'email
 - [x] modifier services.php pour ajouter le Mailer
 - Dans User.php
     - [x] modifier register pour avoir l'id fraichement inséré
@@ -25,14 +25,14 @@
     - [x] modifier authenticate() pour retourner email_verified_at
     - [x] modifier findById() pour retourner les nouveaux champs
 - Dans VerificationController
-    - [ ] fonction verifyEmail
-    - [ ] fonction showResend
-    - [ ] fonction resend
-    - [ ] fonction confirmEmailChange
-- [ ] modifier routes.php pour ajouter les nouvelles routes
+    - [x] fonction verifyEmail
+    - [x] fonction showResend
+    - [x] fonction resend
+    - [x] fonction confirmEmailChange
+- [x] modifier routes.php pour ajouter les nouvelles routes
 - Dans RegisterController
-    - [ ] modifier register pour envoyer email apres inscription
+    - [x] modifier register pour envoyer email apres inscription
 - Dans AuthController
-    - [ ] modifier login pour bloquer si email non verifie
+    - [x] modifier login pour bloquer si email non verifie
 - Dans ProfileController
-    - [ ] modifier updateProfile pour pending email au lieu de remplacement direct
+    - [x] modifier updateProfile pour pending email au lieu de remplacement direct
