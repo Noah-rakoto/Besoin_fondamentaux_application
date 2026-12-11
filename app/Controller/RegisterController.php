@@ -2,6 +2,7 @@
 namespace App\Controller;
 
 use App\Model\User;
+use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
@@ -10,11 +11,13 @@ class RegisterController
 {
     protected Engine $app;  
     protected SimplePdo $db;
+    protected Mailer $mailer;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Mailer $mailer)
     {
         $this->app = $app;
         $this->db  = $db;
+        $this->mailer = $mailer;
     }
 
     public function showRegister(): void
@@ -42,8 +45,15 @@ class RegisterController
             $errors = $userModel->validateInscription($form);
 
             if ($errors === []) {
-                $userModel->register($form['email'], $form['password'], $form['nom']);
-                $this->app->redirect('/login?registered=1');
+                $userId = $userModel->register($form['email'], $form['password'], $form['nom']);
+                
+                $token     = bin2hex(random_bytes(32));
+                $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
+                $userModel->storeVerificationToken($userId, $token, $expiresAt);
+                
+                $this->mailer->sendVerificationEmail($form['email'], $form['nom'], $token);
+                
+                $this->app->redirect('/login?check_email=1');
                 return;
             }
         } catch (PDOException $e) {
