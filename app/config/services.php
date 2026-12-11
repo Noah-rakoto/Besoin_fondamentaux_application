@@ -82,6 +82,11 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
 $flash = new Flash();
 $app->view()->set('flash', $flash);   // every view can see it
 
+// ---------------------------------------------------------------------------
+// Mailer: PHPMailer configuration for sending emails
+// ---------------------------------------------------------------------------
+$mailer = new Mailer($config);
+
 // CSRF token: one per session, checked by CsrfMiddleware on every POST.
 // Views print it with partials/csrf.php.
 if (PHP_SAPI !== 'cli') {
@@ -102,6 +107,7 @@ $substitutions = [
     Config::class => $config,
     SimplePdo::class => $db,
     Flash::class => $flash,
+    Mailer::class => $mailer,
 ];
 
 $container = $container->addRule('*', [

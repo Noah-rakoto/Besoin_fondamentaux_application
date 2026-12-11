@@ -80,4 +80,30 @@ class Mailer
         
         $mail->send();
     }
+
+    public function sendPasswordResetEmail(string $to, string $name, string $token): void
+    {
+        $link = rtrim((string) $this->config->get('app.base_url', '/'), '/') . '/reset-password?token=' . urlencode($token);
+        
+        $mail = $this->build();
+        $mail->addAddress($to, $name);
+        $mail->Subject = 'Réinitialisation de votre mot de passe';
+        $mail->isHTML(true);
+        $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $mail->Body = '<p>Bonjour ' . $safeName . ',</p>'
+                    . '<p>Vous avez demandé la réinitialisation de votre mot de passe.</p>'
+                    . '<p>Cliquez sur ce lien pour réinitialiser votre mot de passe :</p>'
+                    . '<p><a href="' . $safeLink . '">Réinitialiser mon mot de passe</a></p>'
+                    . '<p><strong>Ce lien expire dans 30 minutes.</strong></p>'
+                    . '<p>Si vous n\'êtes pas à l\'origine de cette demande, ignorez cet e-mail. Votre mot de passe actuel reste inchangé.</p>';
+        $mail->AltBody = "Bonjour $name,\n\n"
+                       . "Vous avez demandé la réinitialisation de votre mot de passe.\n\n"
+                       . "Cliquez sur ce lien pour réinitialiser votre mot de passe :\n"
+                       . "$link\n\n"
+                       . "Ce lien expire dans 30 minutes.\n\n"
+                       . "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail. Votre mot de passe actuel reste inchangé.";
+        
+        $mail->send();
+    }
 }

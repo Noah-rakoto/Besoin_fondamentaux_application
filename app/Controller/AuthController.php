@@ -6,6 +6,7 @@ use App\Model\LoginAttempt;
 use App\Model\PasswordResetToken;
 use App\Model\User;
 use App\Utils\Config;
+use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
@@ -15,12 +16,14 @@ class AuthController
     protected Engine $app;
     protected SimplePdo $db;
     protected Config $config;
+    protected Mailer $mailer;
 
-    public function __construct(Engine $app, SimplePdo $db, Config $config)
+    public function __construct(Engine $app, SimplePdo $db, Config $config, Mailer $mailer)
     {
         $this->app    = $app;
         $this->db     = $db;
         $this->config = $config;
+        $this->mailer = $mailer;
     }
 
     // -------------------------------------------------------------------------
@@ -283,24 +286,6 @@ class AuthController
 
     private function sendResetEmail(string $to, string $nom, string $token): void
     {
-        $baseUrl  = rtrim($this->config->baseUrl(), '/');
-        $link     = $baseUrl . '/reset-password?token=' . urlencode($token);
-        $subject  = 'Réinitialisation de votre mot de passe';
-
-        $body  = "Bonjour {$nom},\n\n";
-        $body .= "Vous avez demandé la réinitialisation de votre mot de passe.\n\n";
-        $body .= "Cliquez sur ce lien (valable 30 minutes) :\n{$link}\n\n";
-        $body .= "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.\n\n";
-        $body .= "Cordialement,\nL'équipe";
-
-        $headers  = "From: noreply@" . ($_SERVER['HTTP_HOST'] ?? 'localhost') . "\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-
-        $sent = mail($to, $subject, $body, $headers);
-
-        // En développement, si mail() échoue, on écrit le lien dans les logs
-        if (!$sent) {
-            error_log("[PASSWORD RESET] Token link for {$to} : {$link}");
-        }
+        $this->mailer->sendPasswordResetEmail($to, $nom, $token);
     }
 }
