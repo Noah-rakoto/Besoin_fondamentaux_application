@@ -15,11 +15,11 @@ class User
     }
 
     /**
-     * @return array{id_user: int, nom: string, email: string, role: string}|null
+     * @return array{id_user: int, nom: string, email: string, role: string, email_verified_at: string|null, pending_email: string|null}|null
      */
     public function findById(int $id): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role FROM users WHERE id_user = :id');
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, email_verified_at, pending_email FROM users WHERE id_user = :id');
         $stmt->execute([':id' => $id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -70,7 +70,7 @@ class User
      */
     public function authenticate(string $email, string $password): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, password_hash FROM users WHERE email = :email');
+        $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role, password_hash, email_verified_at FROM users WHERE email = :email');
         $stmt->execute([':email' => $email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -82,7 +82,7 @@ class User
         return $user;
     }
 
-    public function register(string $email, string $password, string $nom): void
+    public function register(string $email, string $password, string $nom): int
     {
         $query = 'INSERT INTO users (email, password_hash, nom, created_at, updated_at)
                   VALUES (:email, :password_hash, :nom, :created_at, :updated_at)';
@@ -95,6 +95,7 @@ class User
             ':created_at'    => $now,
             ':updated_at'    => $now,
         ]);
+        return (int) $this->pdo->lastInsertId();
     }
     public function updateProfile(int $id_user, string $nom, string $email): void
     {
@@ -127,6 +128,120 @@ class User
         $stmt = $this->pdo->prepare('SELECT id_user, nom, email, role FROM users ORDER BY nom');
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function storeVerificationToken(int $id, string $token, string $expiresAt): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users 
+             SET email_verification_token = :token,
+                 email_verification_expires_at = :expires,
+                 updated_at = :now
+             WHERE id_user = :id'
+        );
+        $stmt->execute([
+            ':token'   => $token,
+            ':expires' => $expiresAt,
+            ':now'     => date('Y-m-d H:i:s'),
+            ':id'      => $id,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findByVerificationToken(string $token): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id_user, nom, email, email_verified_at, email_verification_expires_at
+             FROM users 
+             WHERE email_verification_token = :token'
+        );
+        $stmt->execute([':token' => $token]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
+    public function markEmailVerified(int $id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users 
+             SET email_verified_at = :now,
+                 email_verification_token = NULL,
+                 email_verification_expires_at = NULL,
+                 updated_at = :now
+             WHERE id_user = :id'
+        );
+        $stmt->execute([
+            ':now' => date('Y-m-d H:i:s'),
+            ':id'  => $id,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findUnverifiedByEmail(string $email): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id_user, nom, email
+             FROM users 
+             WHERE email = :email AND email_verified_at IS NULL'
+        );
+        $stmt->execute([':email' => $email]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
+    public function storePendingEmail(int $id, string $email, string $token, string $expiresAt): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users 
+             SET pending_email = :email,
+                 pending_email_token = :token,
+                 pending_email_token_expires_at = :expires,
+                 updated_at = :now
+             WHERE id_user = :id'
+        );
+        $stmt->execute([
+            ':email'   => $email,
+            ':token'   => $token,
+            ':expires' => $expiresAt,
+            ':now'     => date('Y-m-d H:i:s'),
+            ':id'      => $id,
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function findByPendingEmailToken(string $token): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id_user, nom, email, pending_email, pending_email_token_expires_at
+             FROM users 
+             WHERE pending_email_token = :token'
+        );
+        $stmt->execute([':token' => $token]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
+    public function confirmPendingEmail(int $id): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE users 
+             SET email = pending_email,
+                 pending_email = NULL,
+                 pending_email_token = NULL,
+                 pending_email_token_expires_at = NULL,
+                 updated_at = :now
+             WHERE id_user = :id'
+        );
+        $stmt->execute([
+            ':now' => date('Y-m-d H:i:s'),
+            ':id'  => $id,
+        ]);
     }
 
 }
