@@ -17,6 +17,14 @@ CREATE TABLE users (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE user_preference (
+    id_user INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr',
+    notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (id_user) REFERENCES users (id_user) ON DELETE CASCADE
+);
+
 CREATE TABLE categories (
     id_category INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
