@@ -860,3 +860,14 @@ main td .btn-edit:hover {
     white-space: nowrap;
     border: 0;
 }
+
+/* Case à cocher et son libellé sur la même ligne */
+form .field > input[type="checkbox"] + label {
+    display: inline;
+    margin-left: .4rem;
+    color: var(--couleur-texte);
+    font-size: inherit;
+    font-weight: 300;
+    text-transform: none;
+    letter-spacing: normal;
+}
