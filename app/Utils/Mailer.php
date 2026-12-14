@@ -110,4 +110,28 @@ class Mailer
         
         $mail->send();
     }
+
+    /**
+     * Notification facultative (préférence de l'utilisateur).
+     */
+    public function sendPasswordChangedEmail(string $to, string $name): void
+    {
+        $link = rtrim((string) $this->config->get('app.url'), '/') . '/forgot';
+        
+        $mail = $this->build();
+        $mail->addAddress($to, $name);
+        $mail->Subject = 'Votre mot de passe a été modifié';
+        $mail->isHTML(true);
+        $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $mail->Body = '<p>Bonjour ' . $safeName . ',</p>'
+                    . '<p>Le mot de passe de votre compte vient d\'être modifié.</p>'
+                    . '<p>Si vous n\'êtes pas à l\'origine de ce changement, <a href="' . $safeLink . '">réinitialisez votre mot de passe</a>.</p>';
+        $mail->AltBody = "Bonjour $name,\n\n"
+                       . "Le mot de passe de votre compte vient d'être modifié.\n\n"
+                       . "Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de passe :\n"
+                       . "$link";
+        
+        $mail->send();
+    }
 }
