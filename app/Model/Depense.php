@@ -8,7 +8,8 @@ use PDO;
  * Table `depense` (id_depense, id_user, id_category, amount, label, date_depense, created_at, updated_at, deleted_at).
  * deleted_at non NULL = dépense dans la corbeille.
  *
- * Every method takes $id_user: a user can only see / change / delete their own expenses.
+ * Les méthodes prennent $id_user : un utilisateur ne voit / modifie / supprime que ses propres dépenses.
+ * Exceptions, réservées à l'admin : le tableau de bord, findAllDeleted() et supprimerDefinitivement().
  */
 class Depense
 {
@@ -283,16 +284,17 @@ class Depense
      * Suppression définitive d'une dépense qui est dans la corbeille, avec son historique.
      * L'historique est effacé explicitement : SQLite n'applique ON DELETE CASCADE
      * que si PRAGMA foreign_keys est activé.
+     * Ne vérifie pas le propriétaire : à appeler seulement depuis une route réservée à l'admin.
      *
-     * @return bool false si la dépense n'est pas dans la corbeille de cet utilisateur
+     * @return bool false si la dépense n'est pas dans la corbeille
      */
-    public function supprimerDefinitivement(int $id_depense, int $id_user): bool
+    public function supprimerDefinitivement(int $id_depense): bool
     {
         $this->pdo->beginTransaction();
         try {
             $stmt = $this->pdo->prepare('SELECT 1 FROM depense
-                                         WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NOT NULL');
-            $stmt->execute([':id' => $id_depense, ':id_user' => $id_user]);
+                                         WHERE id_depense = :id AND deleted_at IS NOT NULL');
+            $stmt->execute([':id' => $id_depense]);
             if ($stmt->fetchColumn() === false) {
                 $this->pdo->rollBack();
                 return false;
@@ -303,8 +305,8 @@ class Depense
                 ->execute([':id' => $id_depense]);
             $this->pdo->prepare('DELETE FROM depense_historique WHERE id_depense = :id')
                 ->execute([':id' => $id_depense]);
-            $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND id_user = :id_user AND deleted_at IS NOT NULL')
-                ->execute([':id' => $id_depense, ':id_user' => $id_user]);
+            $this->pdo->prepare('DELETE FROM depense WHERE id_depense = :id AND deleted_at IS NOT NULL')
+                ->execute([':id' => $id_depense]);
 
             $this->pdo->commit();
         } catch (\Throwable $e) {
@@ -318,16 +320,34 @@ class Depense
     /**
      * Corbeille d'un utilisateur : dépenses supprimées, la plus récemment supprimée en premier.
      *
-     * @return array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}>
+     * @return array<int, array{id_depense: int, id_user: int, user_nom: string, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}>
      */
     public function findDeletedByUser(int $id_user): array
     {
-        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_category, c.name AS category, d.amount, d.label, d.date_depense, d.deleted_at
+        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_user, u.nom AS user_nom, d.id_category, c.name AS category, d.amount, d.label, d.date_depense, d.deleted_at
                                      FROM depense d
                                      JOIN categories c ON c.id_category = d.id_category
+                                     JOIN users u ON u.id_user = d.id_user
                                      WHERE d.id_user = :id_user AND d.deleted_at IS NOT NULL
                                      ORDER BY d.deleted_at DESC, d.id_depense DESC');
         $stmt->execute([':id_user' => $id_user]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Corbeille de tous les utilisateurs (admin seulement), la plus récemment supprimée en premier.
+     *
+     * @return array<int, array{id_depense: int, id_user: int, user_nom: string, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}>
+     */
+    public function findAllDeleted(): array
+    {
+        $stmt = $this->pdo->prepare('SELECT d.id_depense, d.id_user, u.nom AS user_nom, d.id_category, c.name AS category, d.amount, d.label, d.date_depense, d.deleted_at
+                                     FROM depense d
+                                     JOIN categories c ON c.id_category = d.id_category
+                                     JOIN users u ON u.id_user = d.id_user
+                                     WHERE d.deleted_at IS NOT NULL
+                                     ORDER BY d.deleted_at DESC, d.id_depense DESC');
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
