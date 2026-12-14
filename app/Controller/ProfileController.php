@@ -3,6 +3,7 @@ namespace App\Controller;
 
 use App\Model\AuditLog;
 use App\Model\User;
+use App\Model\UserPreference;
 use App\Utils\Flash;
 use App\Utils\Mailer;
 use flight\Engine;
@@ -244,6 +245,16 @@ class ProfileController
         // Journal : changement de mot de passe
         $ip = (string) $this->app->request()->ip;
         (new AuditLog($this->db))->log($user_id, AuditLog::PASSWORD_CHANGE, "user:$user_id", $ip);
+
+        // Notification par e-mail, si l'utilisateur l'a gardée dans ses préférences
+        if ((new UserPreference($this->db))->findByUser($user_id)['notifications']) {
+            try {
+                $this->mailer->sendPasswordChangedEmail($user['email'], $user['nom']);
+            } catch (MailerException $e) {
+                // Le mot de passe est déjà changé : l'échec de la notification ne bloque rien
+                error_log('Password changed mail error: ' . $e->getMessage());
+            }
+        }
 
         $this->flash->success('Mot de passe modifié.');
         $this->app->redirect('/profile');

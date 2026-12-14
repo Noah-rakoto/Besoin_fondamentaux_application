@@ -5,6 +5,7 @@ use App\Model\AuditLog;
 use App\Model\LoginAttempt;
 use App\Model\PasswordResetToken;
 use App\Model\User;
+use App\Model\UserPreference;
 use App\Utils\Config;
 use App\Utils\Mailer;
 use flight\Engine;
@@ -85,6 +86,7 @@ class AuthController
                     return;
                 }
                 $attempts->clear($email);
+                $preferences = (new UserPreference($this->db))->findByUser((int) $user['id_user']);
                 // Journal : connexion réussie
                 $auditLog->log((int) $user['id_user'], AuditLog::LOGIN_SUCCESS, null, $ip);
             }
@@ -111,6 +113,7 @@ class AuthController
             'id_user' => (int) $user['id_user'],
             'nom'     => $user['nom'],
             'role'    => $user['role'],
+            'langue'  => $preferences['langue'],
         ];
 
         if ($user['role'] === 'admin') {
@@ -276,6 +279,8 @@ class AuthController
             // Journal : réinitialisation du mot de passe (jamais le jeton)
             $ip = (string) $this->app->request()->ip;
             (new AuditLog($this->db))->log($user_id, AuditLog::PASSWORD_RESET, "user:$user_id", $ip);
+
+            $this->notifierChangement($user_id);
         } catch (PDOException $e) {
             error_log('Password reset update error: ' . $e->getMessage());
             $this->app->render('reset_password', [
@@ -292,6 +297,24 @@ class AuthController
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Prévient l'utilisateur que son mot de passe a changé, s'il a gardé les notifications.
+     */
+    private function notifierChangement(int $user_id): void
+    {
+        $user = (new User($this->db))->findById($user_id);
+        if ($user === null || !(new UserPreference($this->db))->findByUser($user_id)['notifications']) {
+            return;
+        }
+
+        try {
+            $this->mailer->sendPasswordChangedEmail($user['email'], $user['nom']);
+        } catch (MailerException $e) {
+            // Le mot de passe est déjà changé : l'échec de la notification ne bloque rien
+            error_log('Password changed mail error: ' . $e->getMessage());
+        }
+    }
 
     private function sendResetEmail(string $to, string $nom, string $token): void
     {
