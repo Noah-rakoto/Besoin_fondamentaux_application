@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\User;
 use App\Utils\Flash;
 use App\Utils\Mailer;
@@ -47,7 +48,13 @@ class VerificationController
             return;
         }
 
-        $model->markEmailVerified((int) $user['id_user']);
+        $user_id = (int) $user['id_user'];
+        $model->markEmailVerified($user_id);
+
+        // Journal : vérification de l'e-mail (jamais le jeton)
+        $ip = (string) $this->app->request()->ip;
+        (new AuditLog($this->db))->log($user_id, AuditLog::EMAIL_VERIFIED, "user:$user_id", $ip);
+
         $this->flash->success('Adresse e-mail vérifiée ! Vous pouvez vous connecter.');
         $this->app->redirect('/login?verified=1');
     }
@@ -96,7 +103,13 @@ class VerificationController
             return;
         }
 
-        $model->confirmPendingEmail((int) $user['id_user']);
+        $user_id = (int) $user['id_user'];
+        $model->confirmPendingEmail($user_id);
+
+        // Journal : changement d'e-mail (jamais le jeton)
+        $ip = (string) $this->app->request()->ip;
+        (new AuditLog($this->db))->log($user_id, AuditLog::EMAIL_CHANGE, "user:$user_id", $ip);
+
         $this->flash->success('Votre adresse e-mail a été mise à jour.');
         $this->app->redirect('/profile');
     }

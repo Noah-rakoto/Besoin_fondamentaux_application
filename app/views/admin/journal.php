@@ -36,6 +36,10 @@ $actionLabels = [
     'CATEGORY_DELETE' => 'Suppression de catégorie',
     'CATEGORY_CREATE' => 'Création de catégorie',
     'CATEGORY_UPDATE' => 'Modification de catégorie',
+    'PASSWORD_RESET' => 'Réinitialisation du mot de passe',
+    'PASSWORD_CHANGE' => 'Changement de mot de passe',
+    'EMAIL_VERIFIED' => 'Vérification de l\'e-mail',
+    'EMAIL_CHANGE' => 'Changement d\'e-mail',
 ];
 ?>
 

@@ -21,6 +21,10 @@ class AuditLog
     public const CATEGORY_DELETE = 'CATEGORY_DELETE';
     public const CATEGORY_CREATE = 'CATEGORY_CREATE';
     public const CATEGORY_UPDATE = 'CATEGORY_UPDATE';
+    public const PASSWORD_RESET = 'PASSWORD_RESET';
+    public const PASSWORD_CHANGE = 'PASSWORD_CHANGE';
+    public const EMAIL_VERIFIED = 'EMAIL_VERIFIED';
+    public const EMAIL_CHANGE = 'EMAIL_CHANGE';
 
     private PDO $pdo;
 

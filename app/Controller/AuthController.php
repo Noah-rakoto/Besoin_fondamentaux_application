@@ -269,8 +269,13 @@ class AuthController
         }
 
         try {
-            (new User($this->db))->updatePassword((int) $row['user_id'], $newPassword);
+            $user_id = (int) $row['user_id'];
+            (new User($this->db))->updatePassword($user_id, $newPassword);
             $tokenModel->markUsed($token);
+
+            // Journal : réinitialisation du mot de passe (jamais le jeton)
+            $ip = (string) $this->app->request()->ip;
+            (new AuditLog($this->db))->log($user_id, AuditLog::PASSWORD_RESET, "user:$user_id", $ip);
         } catch (PDOException $e) {
             error_log('Password reset update error: ' . $e->getMessage());
             $this->app->render('reset_password', [

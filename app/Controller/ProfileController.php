@@ -1,6 +1,7 @@
 <?php
 namespace App\Controller;
 
+use App\Model\AuditLog;
 use App\Model\User;
 use App\Utils\Flash;
 use App\Utils\Mailer;
@@ -239,6 +240,11 @@ class ProfileController
 
         // 4. Save
         $model->updatePassword($user_id, $new_password);
+
+        // Journal : changement de mot de passe
+        $ip = (string) $this->app->request()->ip;
+        (new AuditLog($this->db))->log($user_id, AuditLog::PASSWORD_CHANGE, "user:$user_id", $ip);
+
         $this->flash->success('Mot de passe modifié.');
         $this->app->redirect('/profile');
     }
