@@ -21,13 +21,15 @@ class AdminController
         $this->db = $db;
         $this->flash = $flash;
     }
+
+    /**
+     * GET /admin : pas de page dédiée, l'accueil de l'admin est le tableau de bord.
+     */
     public function index(): void
     {
-        $this->app->render('admin/index', [
-            'user' => $_SESSION['user'],
-            'role' => $_SESSION['user']['role'],
-        ]);
+        $this->app->redirect('/dashboard');
     }
+
     public function listUsers(): void
     {
 
