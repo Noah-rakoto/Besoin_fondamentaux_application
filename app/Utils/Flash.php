@@ -17,7 +17,12 @@ class Flash
 
     public function add(string $type, string $message): void
     {
-        $_SESSION[self::KEY][] = ['type' => $type, 'message' => $message];
+        $nouveau = ['type' => $type, 'message' => $message];
+
+        // Même message déjà en attente (envoi réessayé) : l'afficher une seule fois
+        if (!in_array($nouveau, $_SESSION[self::KEY] ?? [], true)) {
+            $_SESSION[self::KEY][] = $nouveau;
+        }
     }
 
     /**
