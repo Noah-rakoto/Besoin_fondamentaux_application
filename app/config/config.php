@@ -19,6 +19,8 @@ return [
         // Trailing slash is normalized at runtime (Config::baseUrl()).
         // Use '/' for app root, or a subpath like '/myapp' / '/myapp/'.
         'base_url' => '/',
+        // Full site address, only used for the links in e-mails (Mailer).
+        'url' => 'http://localhost:8000',
         'timezone' => 'UTC',
     ],
     'database' => [
