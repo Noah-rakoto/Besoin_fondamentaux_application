@@ -108,6 +108,7 @@ class DepenseController
 
     /**
      * POST /depense/add : valide, crée, écrit l'historique.
+     * Nouvel essai du même envoi (même cle_envoi) : ne crée rien et répond comme un succès.
      */
     public function addDepense(): void
     {
@@ -115,25 +116,34 @@ class DepenseController
 
         $model = new Depense($this->db);
         $old = $this->lireSaisie();
+        $cle_envoi = $this->lireCleEnvoi();
         $retour = $this->nettoyerRetour((string) ($this->app->request()->data->retour ?? ''));
 
         $errors = $model->valider($old);
         if ($errors !== []) {
             $this->app->response()->status(422);
-            $this->renderForm(null, $old, $errors, null, $retour);
+            $this->renderForm(null, $old, $errors, null, $retour, $cle_envoi);
             return;
         }
 
         try {
-            $model->creer($id_user, $old);
+            // Saisie changée après un premier envoi déjà enregistré : le dire au lieu de l'ignorer
+            $recue = $model->findByCleEnvoi($id_user, $cle_envoi);
+            if ($recue !== null && !$this->memeSaisie($recue, $old)) {
+                $this->app->response()->status(409);
+                $this->renderForm(null, $old, ['global' => 'Votre premier envoi « ' . $recue['label'] . ' » a déjà été enregistré. Modifiez-le depuis la liste, ou enregistrez à nouveau pour ajouter une autre dépense.'], null, $retour);
+                return;
+            }
+
+            $model->creer($id_user, $old, $cle_envoi);
         } catch (\Throwable $e) {
             $this->app->response()->status(500);
-            $this->renderForm(null, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'], null, $retour);
+            $this->renderForm(null, $old, ['global' => 'Une erreur est survenue, veuillez réessayer plus tard.'], null, $retour, $cle_envoi);
             return;
         }
 
         $this->flash->success('Dépense ajoutée.');
-        $this->app->redirect($this->urlListe($retour));
+        $this->terminer($this->urlListe($retour));
     }
 
     /**
@@ -188,7 +198,7 @@ class DepenseController
         }
 
         $this->flash->success('Dépense modifiée.');
-        $this->app->redirect($this->urlListe($retour));
+        $this->terminer($this->urlListe($retour));
     }
 
     /**
@@ -243,13 +253,50 @@ class DepenseController
     }
 
     /**
+     * Identifiant du formulaire d'ajout, null s'il est absent ou n'a pas le format attendu.
+     */
+    private function lireCleEnvoi(): ?string
+    {
+        $cle = (string) ($this->app->request()->data->cle_envoi ?? '');
+
+        return preg_match('/^[0-9a-f]{32}$/D', $cle) === 1 ? $cle : null;
+    }
+
+    /**
+     * @param array{id_depense: int, id_category: int, amount: float, label: string, date_depense: string} $depense
+     * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie
+     */
+    private function memeSaisie(array $depense, array $saisie): bool
+    {
+        return (int) $depense['id_category'] === (int) $saisie['id_category']
+            && (float) $depense['amount'] === (float) $saisie['amount']
+            && $depense['label'] === $saisie['label']
+            && $depense['date_depense'] === $saisie['date_depense'];
+    }
+
+    /**
+     * Fin d'un envoi réussi : redirection, ou son adresse en JSON si l'envoi vient de connexion.js
+     * (fetch suivrait la redirection lui-même et le message flash serait perdu).
+     */
+    private function terminer(string $url): void
+    {
+        if ($this->app->request()->ajax) {
+            $this->app->json(['redirection' => rtrim((string) $this->app->get('flight.base_url'), '/') . $url]);
+            return;
+        }
+
+        $this->app->redirect($url);
+    }
+
+    /**
      * @param array<string, mixed>|null $depense  dépense en base (null = création)
      * @param array<string, mixed> $old      valeurs à afficher dans les champs
      * @param array<string, string> $errors
      * @param array<int, array<string, mixed>>|null $categories
      * @param string $retour
+     * @param string|null $cle_envoi  clé à garder pour un nouvel essai (null = nouvelle clé)
      */
-    private function renderForm(?array $depense, array $old, array $errors, ?array $categories = null, string $retour = ''): void
+    private function renderForm(?array $depense, array $old, array $errors, ?array $categories = null, string $retour = '', ?string $cle_envoi = null): void
     {
         $user = $_SESSION['user'];
         $this->app->render('depense_form', [
@@ -260,7 +307,7 @@ class DepenseController
             'errors' => $errors,
             'categories' => $categories ?? (new Categories($this->db))->findAll(),
             'retour' => $retour,
-
+            'cle_envoi' => $cle_envoi ?? bin2hex(random_bytes(16)),
         ]);
     }
 
