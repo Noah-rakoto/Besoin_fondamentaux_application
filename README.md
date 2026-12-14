@@ -70,12 +70,7 @@ sqlite3 database.sqlite < script/seed.sql
 
 > ⚠️ `schema.sql` utilise `CREATE TABLE` : il échoue si les tables existent déjà. Supprimez `database.sqlite` avant de le relancer.
 
-Base déjà existante : lancer une seule fois les migrations qui manquent, sans perdre ses données :
-
-```bash
-sqlite3 database.sqlite < script/migration_user_preference.sql   # table des préférences
-sqlite3 database.sqlite < script/migration_cle_envoi.sql         # pas de doublon quand on réessaie un envoi
-```
+Après une mise à jour du schéma, recréer la base avec ces mêmes commandes (les données locales sont perdues).
 
 Le schéma de la base (diagramme) est décrit dans [doc/modele/schema.md](doc/modele/schema.md).
 
