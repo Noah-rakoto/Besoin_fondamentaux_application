@@ -6,6 +6,10 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
 
+/**
+ * Envoi des e-mails. Les liens utilisent app.url (APP_URL), l'adresse complète du site.
+ * Chaque méthode send… lève une Exception de PHPMailer si l'envoi échoue : à attraper dans le contrôleur.
+ */
 class Mailer
 {
     public function __construct(private Config $config) {}
@@ -35,7 +39,7 @@ class Mailer
 
     public function sendVerificationEmail(string $to, string $name, string $token): void
     {
-        $link = rtrim((string) $this->config->get('app.base_url', '/'), '/') . '/email/verify/' . $token;
+        $link = rtrim((string) $this->config->get('app.url'), '/') . '/email/verify/' . $token;
         
         $mail = $this->build();
         $mail->addAddress($to, $name);
@@ -59,7 +63,7 @@ class Mailer
 
     public function sendEmailChangeVerification(string $to, string $name, string $token): void
     {
-        $link = rtrim((string) $this->config->get('app.base_url', '/'), '/') . '/email/confirm/' . $token;
+        $link = rtrim((string) $this->config->get('app.url'), '/') . '/email/confirm/' . $token;
         
         $mail = $this->build();
         $mail->addAddress($to, $name);
@@ -83,7 +87,7 @@ class Mailer
 
     public function sendPasswordResetEmail(string $to, string $name, string $token): void
     {
-        $link = rtrim((string) $this->config->get('app.base_url', '/'), '/') . '/reset-password?token=' . urlencode($token);
+        $link = rtrim((string) $this->config->get('app.url'), '/') . '/reset-password?token=' . urlencode($token);
         
         $mail = $this->build();
         $mail->addAddress($to, $name);
