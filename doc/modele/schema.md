@@ -4,6 +4,7 @@
 ```mermaid
 erDiagram
     users ||--o{ depense : "possède"
+    users ||--o| user_preference : "a pour préférences"
     categories ||--o{ depense : "classe"
     depense ||--|{ depense_historique : "a pour historique"
     users ||--o{ depense_historique : "auteur"
@@ -17,6 +18,12 @@ erDiagram
         TEXT nom
         TEXT role "user | admin"
         TEXT created_at
+        TEXT updated_at
+    }
+    user_preference {
+        INTEGER id_user PK, FK
+        TEXT langue "fr | en"
+        INTEGER notifications "1 = activées"
         TEXT updated_at
     }
     categories {

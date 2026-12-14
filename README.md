@@ -8,6 +8,7 @@ Fonctionnalités principales :
 - gestion de ses dépenses : ajout, modification, suppression vers une **corbeille** (restauration ou suppression définitive)
 - historique des modifications de chaque dépense
 - profil utilisateur (modification, changement de mot de passe)
+- préférences : langue de l'interface et notifications par e-mail
 - espace **admin** : tableau de bord, liste des utilisateurs, gestion des catégories
 
 ---
@@ -68,6 +69,12 @@ sqlite3 database.sqlite < script/seed.sql
 
 > ⚠️ `schema.sql` utilise `CREATE TABLE` : il échoue si les tables existent déjà. Supprimez `database.sqlite` avant de le relancer.
 
+Base déjà existante : ajouter la table des préférences sans perdre ses données :
+
+```bash
+sqlite3 database.sqlite < script/migration_user_preference.sql
+```
+
 Le schéma de la base (diagramme) est décrit dans [doc/modele/schema.md](doc/modele/schema.md).
 
 ### Comptes de test
@@ -107,6 +114,7 @@ docker compose up
 | `/depense` | connecté | liste des dépenses, `/depense/add` pour ajouter |
 | `/corbeille` | connecté | dépenses supprimées (restaurer / supprimer définitivement) |
 | `/profile` | connecté | profil, modification, mot de passe |
+| `/preferences` | connecté | langue (français, anglais) et notifications |
 | `/dashboard` | admin | tableau de bord |
 | `/admin/users` | admin | liste des utilisateurs |
 | `/admin/categories` | admin | gestion des catégories |
