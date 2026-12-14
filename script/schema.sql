@@ -40,6 +40,7 @@ CREATE TABLE depense (
     amount REAL NOT NULL CHECK (amount >= 0),
     label TEXT NOT NULL,
     date_depense TEXT NOT NULL,
+    cle_envoi TEXT DEFAULT NULL,
     deleted_at TEXT DEFAULT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
@@ -105,6 +106,7 @@ CREATE TABLE audit_log (
     FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE SET NULL
 );
 
+CREATE UNIQUE INDEX idx_depense_cle_envoi ON depense (id_user, cle_envoi);
 CREATE INDEX idx_users_ev_token ON users (email_verification_token);
 CREATE INDEX idx_users_pe_token ON users (pending_email_token);
 CREATE INDEX idx_dh_detail_historique ON dh_detail (id_historique);
