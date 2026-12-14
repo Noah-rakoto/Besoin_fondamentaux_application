@@ -40,6 +40,7 @@ erDiagram
         REAL amount ">= 0"
         TEXT label
         TEXT date_depense
+        TEXT cle_envoi "unique par utilisateur, nullable"
         TEXT created_at
         TEXT updated_at
         TEXT deleted_at "NULL = active"

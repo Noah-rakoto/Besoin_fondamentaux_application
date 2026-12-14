@@ -7,6 +7,7 @@ Fonctionnalités principales :
 - inscription, connexion et déconnexion (limite de tentatives, CSRF sur tous les formulaires)
 - gestion de ses dépenses : ajout, modification, suppression vers une **corbeille** (restauration ou suppression définitive)
 - historique des modifications de chaque dépense
+- perte de connexion : saisie conservée, bouton « Réessayer » et aucun doublon
 - profil utilisateur (modification, changement de mot de passe)
 - préférences : langue de l'interface et notifications par e-mail
 - espace **admin** : tableau de bord, liste des utilisateurs, gestion des catégories
@@ -69,10 +70,11 @@ sqlite3 database.sqlite < script/seed.sql
 
 > ⚠️ `schema.sql` utilise `CREATE TABLE` : il échoue si les tables existent déjà. Supprimez `database.sqlite` avant de le relancer.
 
-Base déjà existante : ajouter la table des préférences sans perdre ses données :
+Base déjà existante : lancer une seule fois les migrations qui manquent, sans perdre ses données :
 
 ```bash
-sqlite3 database.sqlite < script/migration_user_preference.sql
+sqlite3 database.sqlite < script/migration_user_preference.sql   # table des préférences
+sqlite3 database.sqlite < script/migration_cle_envoi.sql         # pas de doublon quand on réessaie un envoi
 ```
 
 Le schéma de la base (diagramme) est décrit dans [doc/modele/schema.md](doc/modele/schema.md).
