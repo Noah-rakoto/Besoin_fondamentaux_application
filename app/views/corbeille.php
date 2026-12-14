@@ -1,13 +1,15 @@
 <?php
 
 /**
- * Corbeille : dépenses supprimées de l'utilisateur connecté.
+ * Corbeille : dépenses supprimées de l'utilisateur connecté, ou de tous pour l'admin.
  * @var string $base_url
  * @var string $csp_nonce
- * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}> $depenses
+ * @var array{id_user: int, nom: string, role: string} $user
+ * @var array<int, array{id_depense: int, id_user: int, user_nom: string, id_category: int, category: string, amount: float, label: string, date_depense: string, deleted_at: string}> $depenses
  */
 $title = 'Corbeille';
 $pageClass = 'page--large';
+$estAdmin = $user['role'] === 'admin';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
 $breadcrumb = ['Mes dépenses' => 'depense', 'Corbeille' => null];
@@ -117,6 +119,9 @@ $formatDate = static function (string $value, string $format): string {
         <table class="table">
             <thead>
                 <tr>
+                    <?php if ($estAdmin): ?>
+                        <th>Utilisateur</th>
+                    <?php endif; ?>
                     <th>Date</th>
                     <th>Libellé</th>
                     <th>Catégorie</th>
@@ -129,6 +134,9 @@ $formatDate = static function (string $value, string $format): string {
                 <?php foreach ($depenses as $d): ?>
                     <?php $id = (int) $d['id_depense']; ?>
                     <tr>
+                        <?php if ($estAdmin): ?>
+                            <td><?= htmlspecialchars($d['user_nom']) ?></td>
+                        <?php endif; ?>
                         <td><?= htmlspecialchars($formatDate($d['date_depense'], 'd/m/Y')) ?></td>
                         <td><?= htmlspecialchars($d['label']) ?></td>
                         <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
@@ -136,15 +144,20 @@ $formatDate = static function (string $value, string $format): string {
                         <td><?= htmlspecialchars($formatDate($d['deleted_at'], 'd/m/Y H:i')) ?></td>
                         <td>
                             <div class="actions">
-                                <form method="post" action="<?= htmlspecialchars($base_url) ?>corbeille/<?= $id ?>/restore">
-                                    <?php include __DIR__ . '/partials/csrf.php'; ?>
-                                    <button type="submit">Restaurer</button>
-                                </form>
-                                <form method="post" action="<?= htmlspecialchars($base_url) ?>corbeille/<?= $id ?>/delete"
-                                    data-confirm="Supprimer définitivement « <?= htmlspecialchars($d['label']) ?> » ? Cette action est irréversible.">
-                                    <?php include __DIR__ . '/partials/csrf.php'; ?>
-                                    <button type="submit" class="btn-danger">Supprimer définitivement</button>
-                                </form>
+                                <?php // Restaurer : le propriétaire seulement ?>
+                                <?php if ((int) $d['id_user'] === (int) $user['id_user']): ?>
+                                    <form method="post" action="<?= htmlspecialchars($base_url) ?>corbeille/<?= $id ?>/restore">
+                                        <?php include __DIR__ . '/partials/csrf.php'; ?>
+                                        <button type="submit">Restaurer</button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($estAdmin): ?>
+                                    <form method="post" action="<?= htmlspecialchars($base_url) ?>corbeille/<?= $id ?>/delete"
+                                        data-confirm="Supprimer définitivement « <?= htmlspecialchars($d['label']) ?> » ? Cette action est irréversible.">
+                                        <?php include __DIR__ . '/partials/csrf.php'; ?>
+                                        <button type="submit" class="btn-danger">Supprimer définitivement</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
