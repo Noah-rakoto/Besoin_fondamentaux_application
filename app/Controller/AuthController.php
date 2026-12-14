@@ -10,6 +10,7 @@ use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
+use PHPMailer\PHPMailer\Exception as MailerException;
 
 class AuthController
 {
@@ -191,6 +192,9 @@ class AuthController
         } catch (PDOException $e) {
             // On logue silencieusement ; l'utilisateur voit quand même le message générique
             error_log('Password reset PDO error: ' . $e->getMessage());
+        } catch (MailerException $e) {
+            // Même message qu'en cas de succès : une erreur ici révélerait que le compte existe
+            error_log('Password reset mail error: ' . $e->getMessage());
         }
 
         // Toujours afficher le même message (ne pas révéler si l'e-mail existe)
