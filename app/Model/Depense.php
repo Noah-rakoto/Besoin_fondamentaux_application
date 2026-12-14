@@ -5,7 +5,7 @@ namespace App\Model;
 use PDO;
 
 /**
- * Table `depense` (id_depense, id_user, id_category, amount, label, date_depense, created_at, updated_at, deleted_at).
+ * Table `depense` (id_depense, id_user, id_category, amount, label, date_depense, cle_envoi, created_at, updated_at, deleted_at).
  * deleted_at non NULL = dépense dans la corbeille.
  *
  * Les méthodes prennent $id_user : un utilisateur ne voit / modifie / supprime que ses propres dépenses.
@@ -98,12 +98,18 @@ class Depense
     /**
      * Crée une dépense ET sa ligne « creation » dans l'historique (les deux ou rien).
      * La saisie doit avoir été validée avec valider().
+     * $cle_envoi déjà reçue (nouvel essai) : rien n'est créé, renvoie la dépense existante.
      *
      * @param array{id_category: string, amount: string, label: string, date_depense: string} $saisie
-     * @return int id_depense créé
+     * @return int id_depense créé (ou existant)
      */
-    public function creer(int $id_user, array $saisie): int
+    public function creer(int $id_user, array $saisie, ?string $cle_envoi = null): int
     {
+        $existante = $this->findByCleEnvoi($id_user, $cle_envoi);
+        if ($existante !== null) {
+            return (int) $existante['id_depense'];
+        }
+
         $apres = $this->valeursSuivies($saisie);
 
         $this->pdo->beginTransaction();
@@ -113,16 +119,42 @@ class Depense
                 (int) $saisie['id_category'],
                 (float) $saisie['amount'],
                 $saisie['label'],
-                $saisie['date_depense']
+                $saisie['date_depense'],
+                $cle_envoi
             );
             (new DepenseHistorique($this->pdo))->enregistrer($id_depense, $id_user, Action::CREATION, [], $apres);
             $this->pdo->commit();
         } catch (\Throwable $e) {
             $this->pdo->rollBack();
+
+            // Deux envois en même temps : la contrainte UNIQUE a refusé le second, le premier est enregistré
+            $existante = $this->findByCleEnvoi($id_user, $cle_envoi);
+            if ($existante !== null) {
+                return (int) $existante['id_depense'];
+            }
             throw $e;
         }
 
         return $id_depense;
+    }
+
+    /**
+     * Dépense déjà créée avec cette clé (même dans la corbeille), null si la clé n'a jamais servi.
+     *
+     * @return array{id_depense: int, id_category: int, amount: float, label: string, date_depense: string}|null
+     */
+    public function findByCleEnvoi(int $id_user, ?string $cle_envoi): ?array
+    {
+        if ($cle_envoi === null) {
+            return null;
+        }
+
+        $stmt = $this->pdo->prepare('SELECT id_depense, id_category, amount, label, date_depense
+                                     FROM depense WHERE id_user = :id_user AND cle_envoi = :cle_envoi');
+        $stmt->execute([':id_user' => $id_user, ':cle_envoi' => $cle_envoi]);
+        $depense = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $depense === false ? null : $depense;
     }
 
     /**
@@ -181,17 +213,18 @@ class Depense
     /**
      * @return int id_depense créé
      */
-    public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense): int
+    public function create(int $id_user, int $id_category, float $amount, string $label, string $date_depense, ?string $cle_envoi = null): int
     {
         $now = date('Y-m-d H:i:s');
-        $stmt = $this->pdo->prepare('INSERT INTO depense (id_user, id_category, amount, label, date_depense, created_at, updated_at)
-                                     VALUES (:id_user, :id_category, :amount, :label, :date_depense, :created_at, :updated_at)');
+        $stmt = $this->pdo->prepare('INSERT INTO depense (id_user, id_category, amount, label, date_depense, cle_envoi, created_at, updated_at)
+                                     VALUES (:id_user, :id_category, :amount, :label, :date_depense, :cle_envoi, :created_at, :updated_at)');
         $stmt->execute([
             ':id_user' => $id_user,
             ':id_category' => $id_category,
             ':amount' => $amount,
             ':label' => $label,
             ':date_depense' => $date_depense,
+            ':cle_envoi' => $cle_envoi,
             ':created_at' => $now,
             ':updated_at' => $now,
         ]);
