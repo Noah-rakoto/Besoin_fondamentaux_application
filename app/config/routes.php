@@ -62,7 +62,7 @@ $router->group('', function (Router $router) {
 
     $router->group('/email', function (Router $router) {
         $router->get('/confirm/@token', [VerificationController::class, 'confirmEmailChange']);
-    }, [AdminMiddleware::class]);
+    }, [AuthMiddleware::class]);
 
     $router->group('/admin', function (Router $router) {
         // Admin-only routes go here
