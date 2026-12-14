@@ -9,6 +9,7 @@
  * @var array<int, array{id_category: int, name: string}> $categories
  * @var string $csp_nonce
  * @var \App\Utils\Traduction $trad
+ * @var string $cle_envoi  identifiant de ce formulaire d'ajout (évite les doublons)
  * @var string $retour  état de la liste (filtres, tri, page) en query string
  */
 $estCreation = $depense === null;
@@ -46,9 +47,12 @@ $fieldError = static function (string $champ) use ($errors, $trad): string {
         <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong><?= htmlspecialchars($trad->t('message.erreur')) ?></strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
-    <form method="post" action="<?= htmlspecialchars($base_url . $action) ?>" novalidate>
+    <form method="post" action="<?= htmlspecialchars($base_url . $action) ?>" novalidate data-envoi-reseau>
         <?php include __DIR__ . '/partials/csrf.php'; ?>
         <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
+        <?php if ($estCreation): ?>
+            <input type="hidden" name="cle_envoi" value="<?= htmlspecialchars($cle_envoi) ?>" autocomplete="off">
+        <?php endif; ?>
 
         <div class="field">
             <label for="label"><?= htmlspecialchars($trad->t('depense.label')) ?></label>
@@ -87,6 +91,15 @@ $fieldError = static function (string $champ) use ($errors, $trad): string {
 
         <button type="submit"><?= htmlspecialchars($trad->t('formulaire.enregistrer')) ?></button>
         <a href="<?= htmlspecialchars($base_url . $cheminListe) ?>"><?= htmlspecialchars($trad->t('formulaire.annuler')) ?></a>
+
+        <div class="message message--erreur" role="alert" data-echec hidden>
+            <span aria-hidden="true">⚠</span>
+            <div class="message__texte">
+                <p data-echec-type="reseau" hidden><?= htmlspecialchars($trad->t('connexion.echec_reseau')) ?></p>
+                <p data-echec-type="serveur" hidden><?= htmlspecialchars($trad->t('connexion.echec_serveur')) ?></p>
+                <button type="submit"><?= htmlspecialchars($trad->t('connexion.reessayer')) ?></button>
+            </div>
+        </div>
     </form>
 
     <?php if ($depense !== null): ?>

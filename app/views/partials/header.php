@@ -21,6 +21,7 @@ $currentUser = $_SESSION['user'] ?? null;
     <link rel="stylesheet" href="<?= htmlspecialchars($base_url) ?>assets/lightqi/lightqi.css">
     <link rel="stylesheet" href="<?= htmlspecialchars($base_url) ?>assets/app.css">
     <script type="module" nonce="<?= htmlspecialchars($csp_nonce) ?>" src="<?= htmlspecialchars($base_url) ?>assets/lightqi/lightqi.js"></script>
+    <script type="module" nonce="<?= htmlspecialchars($csp_nonce) ?>" src="<?= htmlspecialchars($base_url) ?>assets/connexion.js"></script>
 </head>
 <body>
     <header class="entete">
@@ -43,6 +44,10 @@ $currentUser = $_SESSION['user'] ?? null;
         </nav>
     </header>
     <main class="page<?= isset($pageClass) ? ' ' . htmlspecialchars($pageClass) : '' ?>">
+    <div class="message message--erreur" id="bandeau-hors-ligne" role="alert" hidden>
+        <span aria-hidden="true">⚠</span>
+        <p class="message__texte"><?= htmlspecialchars($trad->t('connexion.hors_ligne')) ?></p>
+    </div>
 <?php foreach ($flash->consume() as $f): ?>
     <?php $isSuccess = $f['type'] === 'success'; ?>
     <div class="message <?= $isSuccess ? 'message--succes' : 'message--erreur' ?>" role="<?= $isSuccess ? 'status' : 'alert' ?>">

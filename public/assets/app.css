@@ -871,3 +871,16 @@ form .field > input[type="checkbox"] + label {
     text-transform: none;
     letter-spacing: normal;
 }
+
+/* Messages de perte de connexion : affichés par connexion.js */
+.message[hidden] {
+    display: none;
+}
+
+form .message {
+    margin: var(--espace-m) 0 0;
+}
+
+form .message button {
+    margin-top: var(--espace-s);
+}
