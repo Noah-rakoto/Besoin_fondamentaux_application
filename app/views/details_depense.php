@@ -60,6 +60,9 @@ $formatValeur = static function (string $champ, ?string $valeur) use ($formatDat
     .btn:hover { text-decoration: none; filter: brightness(1.1); }
     .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
 
+    /* Petits écrans : le tableau défile dans la carte au lieu de déborder */
+    .table-defilante { overflow-x: auto; }
+
     .table {
         width: 100%;
         border-collapse: collapse;
@@ -120,45 +123,47 @@ $formatValeur = static function (string $champ, ?string $valeur) use ($formatDat
     <?php if ($historique === []): ?>
         <p class="muted">Aucun historique pour cette dépense.</p>
     <?php else: ?>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Utilisateur</th>
-                    <th>Action</th>
-                    <th>Champ</th>
-                    <th>Ancienne valeur</th>
-                    <th>Nouvelle valeur</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($historique as $h): ?>
-                    <?php
-                    // Une ligne par champ modifié ; suppression et restauration n'ont pas de détail
-                    $details = $h['details'] !== [] ? $h['details'] : [null];
-                    $nbLignes = count($details);
-                    ?>
-                    <?php foreach ($details as $i => $detail): ?>
-                        <tr>
-                            <?php if ($i === 0): ?>
-                                <td rowspan="<?= $nbLignes ?>"><?= htmlspecialchars($formatDate($h['created_at'], 'd/m/Y H:i')) ?></td>
-                                <td rowspan="<?= $nbLignes ?>"><?= htmlspecialchars($h['user_nom']) ?></td>
-                                <td rowspan="<?= $nbLignes ?>"><span class="badge"><?= htmlspecialchars($actionLabels[$h['action']] ?? $h['action']) ?></span></td>
-                            <?php endif; ?>
-                            <?php if ($detail === null): ?>
-                                <td>—</td>
-                                <td>—</td>
-                                <td>—</td>
-                            <?php else: ?>
-                                <td><?= htmlspecialchars($champLabels[$detail['champ']] ?? $detail['champ']) ?></td>
-                                <td><?= htmlspecialchars($formatValeur($detail['champ'], $detail['ancienne_valeur'])) ?></td>
-                                <td><?= htmlspecialchars($formatValeur($detail['champ'], $detail['nouvelle_valeur'])) ?></td>
-                            <?php endif; ?>
-                        </tr>
+        <div class="table-defilante">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Utilisateur</th>
+                        <th>Action</th>
+                        <th>Champ</th>
+                        <th>Ancienne valeur</th>
+                        <th>Nouvelle valeur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($historique as $h): ?>
+                        <?php
+                        // Une ligne par champ modifié ; suppression et restauration n'ont pas de détail
+                        $details = $h['details'] !== [] ? $h['details'] : [null];
+                        $nbLignes = count($details);
+                        ?>
+                        <?php foreach ($details as $i => $detail): ?>
+                            <tr>
+                                <?php if ($i === 0): ?>
+                                    <td rowspan="<?= $nbLignes ?>"><?= htmlspecialchars($formatDate($h['created_at'], 'd/m/Y H:i')) ?></td>
+                                    <td rowspan="<?= $nbLignes ?>"><?= htmlspecialchars($h['user_nom']) ?></td>
+                                    <td rowspan="<?= $nbLignes ?>"><span class="badge"><?= htmlspecialchars($actionLabels[$h['action']] ?? $h['action']) ?></span></td>
+                                <?php endif; ?>
+                                <?php if ($detail === null): ?>
+                                    <td>—</td>
+                                    <td>—</td>
+                                    <td>—</td>
+                                <?php else: ?>
+                                    <td><?= htmlspecialchars($champLabels[$detail['champ']] ?? $detail['champ']) ?></td>
+                                    <td><?= htmlspecialchars($formatValeur($detail['champ'], $detail['ancienne_valeur'])) ?></td>
+                                    <td><?= htmlspecialchars($formatValeur($detail['champ'], $detail['nouvelle_valeur'])) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
                     <?php endforeach; ?>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
 </div>
 <?php include __DIR__ . '/partials/footer.php'; ?>
