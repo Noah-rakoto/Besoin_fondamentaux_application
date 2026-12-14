@@ -5,6 +5,7 @@
  *
  * @var string $base_url
  * @var string|null $role
+ * @var \App\Utils\Traduction $trad
  */
 
 // Chemin courant sans le base_url : 'depense', 'admin/categories/list'…
@@ -16,17 +17,18 @@ $cheminCourant = trim(
 
 // [libellé, chemin, motif des pages où le lien est actif]
 $liensMenu = [
-    ['Mes dépenses', 'depense', '#^depense(/|$)#'],
-    ['Corbeille', 'corbeille', '#^corbeille(/|$)#'],
-    ['Mon profil', 'profile', '#^profile(/|$)#'],
+    [$trad->t('menu.depenses'), 'depense', '#^depense(/|$)#'],
+    [$trad->t('menu.corbeille'), 'corbeille', '#^corbeille(/|$)#'],
+    [$trad->t('menu.profil'), 'profile', '#^profile(/|$)#'],
+    [$trad->t('menu.preferences'), 'preferences', '#^preferences(/|$)#'],
 ];
 
 $liensAdmin = [
-    ['Tableau de bord', 'dashboard', '#^dashboard(/|$)#'],
-    ['Utilisateurs', 'admin/users', '#^admin/users(/|$)#'],
-    ['Catégories', 'admin/categories/list', '#^admin/categories/(list|\d+/edit)$#'],
-    ['Ajouter une catégorie', 'admin/categories', '#^admin/categories$#'],
-    ['Journal d\'audit', 'admin/journal', '#^admin/journal(/|$)#'],
+    [$trad->t('menu.tableau_de_bord'), 'dashboard', '#^dashboard(/|$)#'],
+    [$trad->t('menu.utilisateurs'), 'admin/users', '#^admin/users(/|$)#'],
+    [$trad->t('menu.categories'), 'admin/categories/list', '#^admin/categories/(list|\d+/edit)$#'],
+    [$trad->t('menu.ajouter_categorie'), 'admin/categories', '#^admin/categories$#'],
+    [$trad->t('menu.journal'), 'admin/journal', '#^admin/journal(/|$)#'],
 ];
 
 $lienMenu = function (array $lien) use ($base_url, $cheminCourant): string {
@@ -37,13 +39,13 @@ $lienMenu = function (array $lien) use ($base_url, $cheminCourant): string {
 };
 ?>
 <aside class="menu-lateral">
-    <nav class="menu-lateral__nav" aria-label="Menu de l'application">
+    <nav class="menu-lateral__nav" aria-label="<?= htmlspecialchars($trad->t('menu.aria')) ?>">
         <?php foreach ($liensMenu as $lien): ?>
             <?= $lienMenu($lien) ?>
         <?php endforeach; ?>
 
         <?php if (($role ?? null) === 'admin'): ?>
-            <p class="menu-lateral__titre capitales">Administration</p>
+            <p class="menu-lateral__titre capitales"><?= htmlspecialchars($trad->t('menu.administration')) ?></p>
             <?php foreach ($liensAdmin as $lien): ?>
                 <?= $lienMenu($lien) ?>
             <?php endforeach; ?>

@@ -16,15 +16,16 @@
  * @var string $base_url
  * @var string $retour  état de la liste (filtres, tri, page) en query string
  * @var string $csp_nonce
+ * @var \App\Utils\Traduction $trad
  * @var array<int, array{id_depense: int, id_category: int, category: string, amount: float, label: string, date_depense: string}>|null $depenses
  * @var string|null $success  message after an add / edit / delete
  * @var string|null $error    message when something went wrong
  */
-$title = 'Mes dépenses';
+$title = $trad->t('menu.depenses');
 $pageClass = 'page--large';
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
-$breadcrumb = ['Mes dépenses' => null];
+$breadcrumb = [$trad->t('menu.depenses') => null];
 include __DIR__ . '/partials/breadcrumb.php';
 
 $depenses = $depenses ?? [];
@@ -145,16 +146,15 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
 
 <div class="card">
     <div class="list-header">
-        <h1>Mes dépenses</h1>
-        <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">+ Ajouter une
-            dépense</a>
+        <h1><?= htmlspecialchars($trad->t('menu.depenses')) ?></h1>
+        <a class="btn-link" href="<?= htmlspecialchars($base_url . 'depense/add' . $paramRetour) ?>">+ <?= htmlspecialchars($trad->t('depense.ajouter')) ?></a>
 
         <form method="get" action="<?= htmlspecialchars($base_url) ?>depense" class="search">
             <input type="search" name="recherche" value="<?= htmlspecialchars($recherche) ?>"
-                placeholder="Rechercher un label...">
+                placeholder="<?= htmlspecialchars($trad->t('liste.rechercher')) ?>">
 
-            <select name="categorie" aria-label="Catégorie">
-                <option value="">Toutes les catégories</option>
+            <select name="categorie" aria-label="<?= htmlspecialchars($trad->t('depense.categorie')) ?>">
+                <option value=""><?= htmlspecialchars($trad->t('liste.toutes_categories')) ?></option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= (int) $cat['id_category'] ?>" <?= (int) $cat['id_category'] === $id_category ? 'selected' : '' ?>>
                         <?= htmlspecialchars($cat['name']) ?>
@@ -168,10 +168,10 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
             <input type="hidden" name="sort" value="<?= htmlspecialchars($sort) ?>">
             <input type="hidden" name="dir" value="<?= htmlspecialchars($dir) ?>">
 
-            <button type="submit">Filtrer</button>
+            <button type="submit"><?= htmlspecialchars($trad->t('liste.filtrer')) ?></button>
 
             <?php if ($filtreActif): ?>
-                <a href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer</a>
+                <a href="<?= htmlspecialchars($urlSansFiltre) ?>"><?= htmlspecialchars($trad->t('liste.effacer')) ?></a>
             <?php endif; ?>
         </form>
     </div>
@@ -187,25 +187,25 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
     <?php if ($depenses === []): ?>
         <div class="empty">
             <?php if ($filtreActif): ?>
-                <p class="muted">Aucune dépense ne correspond à ces filtres.</p>
-                <a class="btn-link" href="<?= htmlspecialchars($urlSansFiltre) ?>">Effacer les filtres</a>
+                <p class="muted"><?= htmlspecialchars($trad->t('liste.aucun_resultat')) ?></p>
+                <a class="btn-link" href="<?= htmlspecialchars($urlSansFiltre) ?>"><?= htmlspecialchars($trad->t('liste.effacer_filtres')) ?></a>
             <?php else: ?>
-                <p class="muted">Vous n'avez encore aucune dépense.</p>
+                <p class="muted"><?= htmlspecialchars($trad->t('liste.vide')) ?></p>
             <?php endif; ?>
         </div>
     <?php else: ?>
         <p class="summary">
-            <?= $nbTotal ?> dépense(s) — total : <strong><?= $formatAmount($total) ?></strong>
+            <?= $nbTotal ?> <?= htmlspecialchars($trad->t('liste.nombre')) ?> <strong><?= $formatAmount($total) ?></strong>
         </p>
 
         <table class="table">
             <thead>
                 <tr>
-                    <th><?= $lienTri('date', 'Date') ?></th>
-                    <th><?= $lienTri('label', 'Libellé') ?></th>
-                    <th><?= $lienTri('category', 'Catégorie') ?></th>
-                    <th class="num"><?= $lienTri('amount', 'Montant') ?></th>
-                    <th>Actions</th>
+                    <th><?= $lienTri('date', $trad->t('depense.date')) ?></th>
+                    <th><?= $lienTri('label', $trad->t('depense.label')) ?></th>
+                    <th><?= $lienTri('category', $trad->t('depense.categorie')) ?></th>
+                    <th class="num"><?= $lienTri('amount', $trad->t('depense.montant')) ?></th>
+                    <th><?= htmlspecialchars($trad->t('liste.actions')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -218,33 +218,33 @@ $lienTri = function (string $col, string $texte) use ($base_url, $sort, $dir, $f
                         <td><span class="badge"><?= htmlspecialchars($d['category']) ?></span></td>
                         <td class="num"><?= $formatAmount((float) $d['amount']) ?></td>
                         <td>
-                            <a href="<?= htmlspecialchars($urlDetails) ?>">Voir</a>
+                            <a href="<?= htmlspecialchars($urlDetails) ?>"><?= htmlspecialchars($trad->t('depense.voir')) ?></a>
                             ·
-                            <a href="<?= htmlspecialchars($base_url . 'depense/' . (int) $d['id_depense'] . '/edit' . $paramRetour) ?>">Modifier</a>
+                            <a href="<?= htmlspecialchars($base_url . 'depense/' . (int) $d['id_depense'] . '/edit' . $paramRetour) ?>"><?= htmlspecialchars($trad->t('depense.modifier')) ?></a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="3">Total</td>
+                    <td colspan="3"><?= htmlspecialchars($trad->t('liste.total')) ?></td>
                     <td class="num"><?= $formatAmount($total) ?></td>
                     <td></td>
                 </tr>
             </tfoot>
         </table>
         <?php if ($nbPages > 1): ?>
-            <nav class="pagination" aria-label="Pagination">
+            <nav class="pagination" aria-label="<?= htmlspecialchars($trad->t('liste.pagination')) ?>">
                 <?php if ($page > 1): ?>
                     <a
                         href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page - 1])) ?>">
-                        < Précédent</a> <?php endif; ?>
+                        < <?= htmlspecialchars($trad->t('liste.precedent')) ?></a> <?php endif; ?>
 
-                        <span>Page <?= $page ?> / <?= $nbPages ?></span>
+                        <span><?= htmlspecialchars($trad->t('liste.page')) ?> <?= $page ?> / <?= $nbPages ?></span>
 
                         <?php if ($page < $nbPages): ?>
                             <a
-                                href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>">Suivant
+                                href="<?= htmlspecialchars($base_url . 'depense?' . http_build_query($filtres + ['sort' => $sort, 'dir' => $dir, 'page' => $page + 1])) ?>"><?= htmlspecialchars($trad->t('liste.suivant')) ?>
                                 ></a> <?php endif; ?>
             </nav>
         <?php endif; ?>

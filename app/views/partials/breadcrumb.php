@@ -9,6 +9,7 @@
  *
  * @var string $base_url
  * @var string $csp_nonce
+ * @var \App\Utils\Traduction $trad
  * @var array<string, string|null>|null $breadcrumb
  */
 $crumbs = $breadcrumb ?? [];
@@ -20,7 +21,7 @@ $lastLabel = array_key_last($crumbs);
     .breadcrumb li + li::before { content: "›"; margin-right: 0.4rem; color: var(--muted); }
     .breadcrumb [aria-current="page"] { color: var(--text); font-weight: 600; }
 </style>
-<nav class="breadcrumb" aria-label="Fil d'Ariane">
+<nav class="breadcrumb" aria-label="<?= htmlspecialchars($trad->t('menu.fil_ariane')) ?>">
     <ol>
         <?php foreach ($crumbs as $label => $path): ?>
             <?php if ($label === $lastLabel): ?>

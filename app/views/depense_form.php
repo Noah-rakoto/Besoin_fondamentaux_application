@@ -8,41 +8,42 @@
  * @var array<string, string> $errors messages par champ (id_category, amount, label, date_depense, global)
  * @var array<int, array{id_category: int, name: string}> $categories
  * @var string $csp_nonce
+ * @var \App\Utils\Traduction $trad
  * @var string $retour  état de la liste (filtres, tri, page) en query string
  */
 $estCreation = $depense === null;
-$title = $estCreation ? 'Ajouter une dépense' : 'Modifier une dépense';
+$title = $estCreation ? $trad->t('depense.ajouter') : $trad->t('formulaire.modifier_titre');
 $retour = $retour ?? '';
 // Chemin de la liste avec ses filtres, relatif à $base_url
 $cheminListe = 'depense' . ($retour !== '' ? '?' . $retour : '');
 include __DIR__ . '/partials/header.php';
 include __DIR__ . '/partials/sidebar.php';
-$breadcrumb = ['Mes dépenses' => $cheminListe, ($estCreation ? 'Ajouter' : 'Modifier') => null];
+$breadcrumb = [$trad->t('menu.depenses') => $cheminListe, $trad->t($estCreation ? 'formulaire.ajouter' : 'depense.modifier') => null];
 include __DIR__ . '/partials/breadcrumb.php';
 
 $errors = $errors ?? [];
 $old    = $old ?? [];
 $action = $depense === null ? 'depense/add' : 'depense/' . (int) $depense['id_depense'] . '/edit';
 
-$fieldError = static function (string $champ) use ($errors): string {
+$fieldError = static function (string $champ) use ($errors, $trad): string {
     if (!isset($errors[$champ])) {
         return '';
     }
-    return '<p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">Erreur :</span> '
+    return '<p class="error"><span aria-hidden="true">⚠</span> <span class="sr-only">' . htmlspecialchars($trad->t('message.erreur')) . '</span> '
         . htmlspecialchars($errors[$champ]) . '</p>';
 };
 ?>
 <div class="card">
-    <p><a href="<?= htmlspecialchars($base_url . $cheminListe) ?>">← Retour à la liste</a></p>
+    <p><a href="<?= htmlspecialchars($base_url . $cheminListe) ?>">← <?= htmlspecialchars($trad->t('formulaire.retour')) ?></a></p>
 
     <?php if ($depense === null): ?>
-        <h1>Ajouter une dépense</h1>
+        <h1><?= htmlspecialchars($trad->t('depense.ajouter')) ?></h1>
     <?php else: ?>
-        <h1>Modifier « <?= htmlspecialchars($depense['label']) ?> »</h1>
+        <h1><?= htmlspecialchars($trad->t('formulaire.modifier_nom', [':label' => $depense['label']])) ?></h1>
     <?php endif; ?>
 
     <?php if (isset($errors['global'])): ?>
-        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong>Erreur :</strong> <?= htmlspecialchars($errors['global']) ?></p>
+        <p class="alert error" role="alert"><span aria-hidden="true">⚠</span> <strong><?= htmlspecialchars($trad->t('message.erreur')) ?></strong> <?= htmlspecialchars($errors['global']) ?></p>
     <?php endif; ?>
 
     <form method="post" action="<?= htmlspecialchars($base_url . $action) ?>" novalidate>
@@ -50,30 +51,30 @@ $fieldError = static function (string $champ) use ($errors): string {
         <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
 
         <div class="field">
-            <label for="label">Libellé</label>
+            <label for="label"><?= htmlspecialchars($trad->t('depense.label')) ?></label>
             <input type="text" id="label" name="label" required maxlength="255"
                    value="<?= htmlspecialchars((string) ($old['label'] ?? '')) ?>">
             <?= $fieldError('label') ?>
         </div>
 
         <div class="field">
-            <label for="amount">Montant</label>
+            <label for="amount"><?= htmlspecialchars($trad->t('depense.montant')) ?></label>
             <input type="number" id="amount" name="amount" required min="0" step="0.01"
                    value="<?= htmlspecialchars((string) ($old['amount'] ?? '')) ?>">
             <?= $fieldError('amount') ?>
         </div>
 
         <div class="field">
-            <label for="date_depense">Date</label>
+            <label for="date_depense"><?= htmlspecialchars($trad->t('depense.date')) ?></label>
             <input type="date" id="date_depense" name="date_depense" required
                    value="<?= htmlspecialchars((string) ($old['date_depense'] ?? '')) ?>">
             <?= $fieldError('date_depense') ?>
         </div>
 
         <div class="field">
-            <label for="id_category">Catégorie</label>
+            <label for="id_category"><?= htmlspecialchars($trad->t('depense.categorie')) ?></label>
             <select id="id_category" name="id_category" required>
-                <option value="">— Choisir —</option>
+                <option value=""><?= htmlspecialchars($trad->t('formulaire.choisir')) ?></option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= (int) $cat['id_category'] ?>"
                         <?= (int) $cat['id_category'] === (int) ($old['id_category'] ?? 0) ? 'selected' : '' ?>>
@@ -84,16 +85,16 @@ $fieldError = static function (string $champ) use ($errors): string {
             <?= $fieldError('id_category') ?>
         </div>
 
-        <button type="submit">Enregistrer</button>
-        <a href="<?= htmlspecialchars($base_url . $cheminListe) ?>">Annuler</a>
+        <button type="submit"><?= htmlspecialchars($trad->t('formulaire.enregistrer')) ?></button>
+        <a href="<?= htmlspecialchars($base_url . $cheminListe) ?>"><?= htmlspecialchars($trad->t('formulaire.annuler')) ?></a>
     </form>
 
     <?php if ($depense !== null): ?>
         <form method="post" action="<?= htmlspecialchars($base_url) ?>depense/<?= (int) $depense['id_depense'] ?>/delete"
-        data-confirm="Supprimer la depense « <?= htmlspecialchars($depense['label']) ?> » ?">
+        data-confirm="<?= htmlspecialchars($trad->t('formulaire.confirmer_suppression', [':label' => $depense['label']])) ?>">
             <?php include __DIR__ . '/partials/csrf.php'; ?>
             <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
-            <button type="submit">Supprimer cette dépense</button>
+            <button type="submit"><?= htmlspecialchars($trad->t('formulaire.supprimer')) ?></button>
         </form>
     <?php endif; ?>
 </div>
