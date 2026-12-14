@@ -91,8 +91,12 @@ $router->group('', function (Router $router) {
     $router->group('/corbeille', function (Router $router) {
         $router->get('', [CorbeilleController::class, 'index']);
         $router->post('/@id:[0-9]+/restore', [CorbeilleController::class, 'restore']);
-        $router->post('/@id:[0-9]+/delete', [CorbeilleController::class, 'destroy']);
     }, [AuthMiddleware::class]);
+
+    // Suppression définitive : admin seulement
+    $router->group('/corbeille', function (Router $router) {
+        $router->post('/@id:[0-9]+/delete', [CorbeilleController::class, 'destroy']);
+    }, [AdminMiddleware::class]);
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
 
 
