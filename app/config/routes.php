@@ -15,6 +15,7 @@ use App\Controller\CorbeilleController;
 use App\Controller\DashboardController;
 use App\Controller\DepenseController;
 use App\Controller\HomeController;
+use App\Controller\PreferenceController;
 use App\Controller\RegisterController;
 use App\Controller\VerificationController;
 use App\Middleware\AdminMiddleware;
@@ -58,6 +59,11 @@ $router->group('', function (Router $router) {
         $router->post('/edit', [ProfileController::class, 'updateProfile']);
         $router->get('/change-password', [ProfileController::class, 'showChangePassword']);
         $router->post('/change-password', [ProfileController::class, 'changePassword']);
+    }, [AuthMiddleware::class]);
+
+    $router->group('/preferences', function (Router $router) {
+        $router->get('', [PreferenceController::class, 'index']);
+        $router->post('', [PreferenceController::class, 'enregistrer']);
     }, [AuthMiddleware::class]);
 
     $router->group('/email', function (Router $router) {
