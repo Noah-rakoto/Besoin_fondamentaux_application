@@ -23,6 +23,7 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use Tracy\Debugger;
 use App\Utils\Flash;
+use App\Utils\Traduction;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -82,6 +83,10 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
 $flash = new Flash();
 $app->view()->set('flash', $flash);   // every view can see it
 
+// Langue choisie par l'utilisateur (mise en session à la connexion), français sinon
+$trad = new Traduction((string) ($_SESSION['user']['langue'] ?? 'fr'));
+$app->view()->set('trad', $trad);
+
 // ---------------------------------------------------------------------------
 // Mailer: PHPMailer configuration for sending emails
 // ---------------------------------------------------------------------------
@@ -107,6 +112,7 @@ $substitutions = [
     Config::class => $config,
     SimplePdo::class => $db,
     Flash::class => $flash,
+    Traduction::class => $trad,
     Mailer::class => $mailer,
 ];
 
