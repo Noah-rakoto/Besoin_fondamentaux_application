@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Utils\Flash;
+use App\Utils\Traduction;
 use flight\template\View;
 use PHPUnit\Framework\TestCase;
 
@@ -19,6 +20,7 @@ class ErrorViewTest extends TestCase
         $this->view->set('base_url', '/');
         $this->view->set('csp_nonce', 'nonce');
         $this->view->set('flash', new Flash());
+        $this->view->set('trad', new Traduction('fr'));
     }
 
     public function testKnownCodeShowsItsTitleAndMessage(): void
