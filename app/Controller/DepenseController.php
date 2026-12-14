@@ -7,6 +7,8 @@ use flight\database\SimplePdo;
 use App\Model\AuditLog;
 use App\Model\Depense;
 use App\Model\DepenseFiltre;
+use App\Model\DepenseHistorique;
+use App\Model\DhDetail;
 use App\Model\Categories;
 use App\Model\Util;
 use App\Utils\Flash;
@@ -279,6 +281,11 @@ class DepenseController
     {
         return $retour === '' ? '/depense' : '/depense?' . $retour;
     }
+
+    /**
+     * GET /depense/@id/details : fiche de la dépense avec son historique.
+     * 404 si la dépense n'existe pas ou appartient à un autre utilisateur.
+     */
     public function getDepenseFiche(string $id): void
     {
         $user = $_SESSION['user'];
@@ -288,8 +295,15 @@ class DepenseController
             return;
         }
 
+        $historique = (new DepenseHistorique($this->db))->findByDepense((int) $id);
+        $detailModel = new DhDetail($this->db);
+        foreach ($historique as $i => $h) {
+            $historique[$i]['details'] = $detailModel->findByHistorique((int) $h['id_historique']);
+        }
+
         $this->app->render('details_depense', [
             'depense' => $depense,
+            'historique' => $historique,
         ]);
     }
 }
