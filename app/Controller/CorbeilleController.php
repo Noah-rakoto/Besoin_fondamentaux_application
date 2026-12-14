@@ -9,8 +9,9 @@ use flight\Engine;
 use flight\database\SimplePdo;
 
 /**
- * Corbeille : dépenses supprimées (deleted_at non NULL) de l'utilisateur connecté.
- * Chaque action filtre sur id_user : on ne touche jamais aux dépenses d'un autre.
+ * Corbeille : dépenses supprimées (deleted_at non NULL).
+ * Un utilisateur voit et restaure seulement ses dépenses.
+ * L'admin voit celles de tous et peut les supprimer définitivement (AdminMiddleware).
  */
 class CorbeilleController
 {
@@ -26,12 +27,15 @@ class CorbeilleController
     }
 
     /**
-     * GET /corbeille : liste des dépenses supprimées.
+     * GET /corbeille : liste des dépenses supprimées (toutes pour l'admin, les siennes sinon).
      */
     public function index(): void
     {
         $user = $_SESSION['user'];
-        $depenses = (new Depense($this->db))->findDeletedByUser((int) $user['id_user']);
+        $model = new Depense($this->db);
+        $depenses = $user['role'] === 'admin'
+            ? $model->findAllDeleted()
+            : $model->findDeletedByUser((int) $user['id_user']);
 
         $this->app->render('corbeille', [
             'user' => $user,
@@ -73,8 +77,8 @@ class CorbeilleController
     }
 
     /**
-     * POST /corbeille/@id/delete : suppression définitive (dépense + son historique).
-     * 404 si la dépense n'est pas dans la corbeille de cet utilisateur.
+     * POST /corbeille/@id/delete : suppression définitive (dépense + son historique), admin seulement.
+     * 404 si la dépense n'est pas dans la corbeille.
      */
     public function destroy(string $id): void
     {
@@ -83,7 +87,7 @@ class CorbeilleController
         $ip = (string) $this->app->request()->ip;
 
         try {
-            $ok = (new Depense($this->db))->supprimerDefinitivement((int) $id, $id_user);
+            $ok = (new Depense($this->db))->supprimerDefinitivement((int) $id);
             
             if ($ok) {
                 // Journal : suppression définitive
