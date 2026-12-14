@@ -7,6 +7,7 @@ use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
+use PHPMailer\PHPMailer\Exception as MailerException;
 
 /**
  * Profile page of the logged-in user.
@@ -145,17 +146,22 @@ class ProfileController
                 $token     = bin2hex(random_bytes(32));
                 $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
                 $model->storePendingEmail($user_id, $new_email, $token, $expiresAt);
-                $this->mailer->sendEmailChangeVerification($new_email, $user['nom'], $token);
-                
+
                 if ($nameChanged) {
                     $model->updateProfile($user_id, $new_name, $user['email']);
                     $_SESSION['user']['nom'] = $new_name;
                 }
                 
-                $this->flash->success(
-                    'Un e-mail de confirmation a été envoyé à ' . htmlspecialchars($new_email) .
-                    '. Votre adresse actuelle reste active jusqu\'à confirmation.'
-                );
+                try {
+                    $this->mailer->sendEmailChangeVerification($new_email, $user['nom'], $token);
+                    $this->flash->success(
+                        'Un e-mail de confirmation a été envoyé à ' . htmlspecialchars($new_email) .
+                        '. Votre adresse actuelle reste active jusqu\'à confirmation.'
+                    );
+                } catch (MailerException $e) {
+                    error_log('Email change mail error: ' . $e->getMessage());
+                    $this->flash->error('L\'e-mail de confirmation n\'a pas pu être envoyé. Votre adresse actuelle reste active, veuillez réessayer plus tard.');
+                }
             }
             
         } catch (PDOException $e) {

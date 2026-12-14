@@ -7,6 +7,7 @@ use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
 use PDOException;
+use PHPMailer\PHPMailer\Exception as MailerException;
 
 class RegisterController
 {
@@ -54,7 +55,16 @@ class RegisterController
                 $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
                 $userModel->storeVerificationToken($userId, $token, $expiresAt);
                 
-                $this->mailer->sendVerificationEmail($form['email'], $form['nom'], $token);
+                try {
+                    $this->mailer->sendVerificationEmail($form['email'], $form['nom'], $token);
+                } catch (MailerException $e) {
+                    // Le compte existe déjà : proposer de renvoyer l'e-mail au lieu d'afficher une erreur
+                    error_log('Verification mail error: ' . $e->getMessage());
+                    $this->flash->error('Votre compte est créé, mais l\'e-mail de vérification n\'a pas pu être envoyé. Demandez-en un nouveau ci-dessous.');
+                    $this->app->redirect('/email/resend');
+                    return;
+                }
+
                 $this->flash->success('Un e-mail de vérification vient de vous être envoyé.');
                 $this->app->redirect('/login?check_email=1');
                 return;

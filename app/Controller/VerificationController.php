@@ -7,6 +7,7 @@ use App\Utils\Flash;
 use App\Utils\Mailer;
 use flight\Engine;
 use flight\database\SimplePdo;
+use PHPMailer\PHPMailer\Exception as MailerException;
 
 class VerificationController
 {
@@ -66,7 +67,12 @@ class VerificationController
             $token     = bin2hex(random_bytes(32));
             $expiresAt = date('Y-m-d H:i:s', strtotime('+24 hours'));
             $model->storeVerificationToken((int) $user['id_user'], $token, $expiresAt);
-            $this->mailer->sendVerificationEmail($email, $user['nom'], $token);
+            try {
+                $this->mailer->sendVerificationEmail($email, $user['nom'], $token);
+            } catch (MailerException $e) {
+                // Même message qu'en cas de succès : une erreur ici révélerait que le compte existe
+                error_log('Verification mail error: ' . $e->getMessage());
+            }
         }
 
         $this->flash->success('Si cette adresse existe et n\'est pas encore vérifiée, un e-mail vient d\'être envoyé.');
