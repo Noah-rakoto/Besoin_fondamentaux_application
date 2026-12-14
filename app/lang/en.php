@@ -73,4 +73,10 @@ return [
     'preferences.enregistrees' => 'Preferences saved.',
     'preferences.langue_invalide' => 'Choose a language from the list.',
     'preferences.erreur' => 'Something went wrong, please try again later.',
+
+    // Perte de connexion
+    'connexion.hors_ligne' => 'Offline: check your connection.',
+    'connexion.echec_reseau' => 'The connection was lost. Your input is kept: you can try again without creating a duplicate.',
+    'connexion.echec_serveur' => 'The server could not save. Your input is kept. If the problem continues, reload the page.',
+    'connexion.reessayer' => 'Try again',
 ];

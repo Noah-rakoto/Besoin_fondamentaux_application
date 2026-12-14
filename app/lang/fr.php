@@ -73,4 +73,10 @@ return [
     'preferences.enregistrees' => 'Préférences enregistrées.',
     'preferences.langue_invalide' => 'Choisissez une langue de la liste.',
     'preferences.erreur' => 'Une erreur est survenue, veuillez réessayer plus tard.',
+
+    // Perte de connexion
+    'connexion.hors_ligne' => 'Hors ligne : vérifiez votre connexion.',
+    'connexion.echec_reseau' => 'La connexion a été perdue. Votre saisie est conservée : vous pouvez réessayer sans risque de doublon.',
+    'connexion.echec_serveur' => 'Le serveur n\'a pas pu enregistrer. Votre saisie est conservée. Si le problème continue, rechargez la page.',
+    'connexion.reessayer' => 'Réessayer',
 ];
