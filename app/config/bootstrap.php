@@ -12,7 +12,7 @@
  *     → apply flight.* / timezone / CSP nonce
  *     → services.php (Tracy, SimplePdo, Views, native session, Dice)
  *     → routes.php
- *     → $app->start()
+ *   (public/index.php charge ensuite app/api/routes.php puis appelle $app->start())
  */
 
 $ds = DIRECTORY_SEPARATOR;
@@ -83,5 +83,3 @@ require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();
 require __DIR__ . $ds . 'routes.php';
-
-$app->start();
