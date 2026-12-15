@@ -1,0 +1,2 @@
+{"id_depense":"ID","id_category":1,"category":"Alimentation","amount":15000,"label":"Test v1.sh","date_depense":"2026-12-15"}
+HTTP 201

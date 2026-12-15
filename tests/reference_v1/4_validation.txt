@@ -1,0 +1,2 @@
+{"erreur":"label : Le libell\u00e9 est obligatoire."}
+HTTP 400

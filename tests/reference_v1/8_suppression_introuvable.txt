@@ -1,0 +1,2 @@
+{"erreur":"D\u00e9pense introuvable"}
+HTTP 404

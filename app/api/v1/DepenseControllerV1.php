@@ -62,7 +62,9 @@ class DepenseControllerV1
     public function lister(): void
     {
 
-        $this->app->json((new Depense($this->db))->findAllByUser(self::$idUser));
+        $liste = (new Depense($this->db))->findAllByUser(self::$idUser);
+
+        $this->app->json(array_map([DepensePresenterV1::class, 'presenter'], $liste));
     }
 
     public function lire(string $id): void
@@ -73,7 +75,7 @@ class DepenseControllerV1
             return;
         }
 
-        $this->app->json($depense);
+        $this->app->json(DepensePresenterV1::presenter($depense));
     }
 
     public function modifier(string $id): void
@@ -108,7 +110,13 @@ class DepenseControllerV1
 
         $depense->modifier($actuelle, $id_user, $saisie);
 
-        Reponse::ok($this->app, $depense->findById((int) $id, $id_user));
+        $modifiee = $depense->findById((int) $id, $id_user);
+        if ($modifiee === null) {
+            Reponse::erreur($this->app, 'Erreur interne', 500);
+            return;
+        }
+
+        Reponse::ok($this->app, DepensePresenterV1::presenter($modifiee));
     }
 
     public function supprimer(string $id): void
@@ -147,8 +155,14 @@ class DepenseControllerV1
 
         $id = $depense->creer($id_user, $saisie);
 
+        $creee = $depense->findById($id, $id_user);
+        if ($creee === null) {
+            Reponse::erreur($this->app, 'Erreur interne', 500);
+            return;
+        }
+
         $this->app->response()->header('Location', "/api/v1/depenses/$id");
-        Reponse::ok($this->app, $depense->findById($id, $id_user), 201);
+        Reponse::ok($this->app, DepensePresenterV1::presenter($creee), 201);
     }
 
     /**

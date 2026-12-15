@@ -1,0 +1,2 @@
+{"id_depense":1,"id_category":3,"category":"Logement","amount":350000,"label":"Loyer","date_depense":"2026-12-01"}
+HTTP 200
