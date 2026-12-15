@@ -106,6 +106,14 @@ CREATE TABLE audit_log (
     FOREIGN KEY (user_id) REFERENCES users (id_user) ON DELETE SET NULL
 );
 
+CREATE TABLE commandes (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client   TEXT NOT NULL,
+    montant  INTEGER NOT NULL,       -- en Ariary
+    statut   TEXT NOT NULL DEFAULT 'en_attente',
+    date_cmd TEXT NOT NULL           -- 'AAAA-MM-JJ'
+);
+
 CREATE UNIQUE INDEX idx_depense_cle_envoi ON depense (id_user, cle_envoi);
 CREATE INDEX idx_users_ev_token ON users (email_verification_token);
 CREATE INDEX idx_users_pe_token ON users (pending_email_token);
