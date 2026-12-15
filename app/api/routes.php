@@ -14,6 +14,7 @@ use App\api\v1\DepenseControllerV1;
 use App\api\v2\DepenseControllerV2;
 use flight\net\Router;
 use App\api\Reponse;
+use App\api\DeprecationMiddleware;
 use flight\net\Route;
 
 $router->group('/api/v1', function (Router $router) {
@@ -22,7 +23,7 @@ $router->group('/api/v1', function (Router $router) {
     $router->post('/depenses', [DepenseControllerV1::class, 'creer']);
     $router->put('/depenses/@id:[0-9]+', [DepenseControllerV1::class, 'modifier']);
     $router->delete('/depenses/@id:[0-9]+', [DepenseControllerV1::class, 'supprimer']);
-});
+}, [DeprecationMiddleware::class]);
 
 $router->group('/api/v2', function (Router $router) {
     $router->get('/depenses', [DepenseControllerV2::class, 'lister']);
