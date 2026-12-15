@@ -18,14 +18,15 @@ use flight\net\Route;
 $router->group('/api/v1', function (Router $router) {
     $router->get('/depenses', [DepenseControllerV1::class, 'lister']);
     $router->get('/depenses/@id:[0-9]+', [DepenseControllerV1::class, 'lire']);
+    $router->post('/depenses', [DepenseControllerV1::class, 'creer']);
+    $router->put('/depenses/@id:[0-9]+', [DepenseControllerV1::class, 'modifier']);
+    $router->delete('/depenses/@id:[0-9]+', [DepenseControllerV1::class, 'supprimer']);
 });
 
 $app->map('notFound', function () use ($app) {
     if (str_starts_with($app->request()->url, '/api/')) {
         Reponse::erreur($app, 'Ressource introuvable', 404);
         return;
-    } else {
-        $app->redirect('/404');
     }
 
     $html = $app->view()->fetch('error', ['code' => 404]);
