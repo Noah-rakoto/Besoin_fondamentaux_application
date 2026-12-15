@@ -5,7 +5,7 @@ namespace App\api\v1;
 use App\Model\Depense;
 use flight\Engine;
 use flight\database\SimplePdo;
-
+use App\api\Reponse;
 
 class DepenseControllerV1
 {
@@ -60,6 +60,7 @@ class DepenseControllerV1
 
     public function lister(): void
     {
+        
         $this->app->json((new Depense($this->db))->findAllByUser(self::$idUser));
     }
 
@@ -67,7 +68,7 @@ class DepenseControllerV1
     {
         $depense = (new Depense($this->db))->findById((int) $id, self::$idUser);
         if ($depense === null) {
-            $this->app->json(['erreur' => 'Dépense introuvable'], 404);
+            Reponse::erreur($this->app, 'Dépense introuvable', 404);
             return;
         }
 
